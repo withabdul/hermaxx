@@ -19,7 +19,7 @@ import { Bar, MiniStats, Sparkline, StatCard } from "@/components/system/StatCar
 import { PageShell } from "./PageShell";
 
 const iconButton =
-  "flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer";
+  "flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer";
 
 export function SystemPage() {
   const { config, hostLabel } = useHermes();
@@ -62,7 +62,7 @@ export function SystemPage() {
             <div className="flex items-center gap-2 text-xs text-ink-faint">
               <span
                 className={clsx(
-                  "h-2 w-2 rounded-full",
+                  "size-2 rounded-full",
                   error ? "bg-red-500" : paused ? "bg-ink-subtle" : "bg-ok animate-pulse",
                 )}
               />

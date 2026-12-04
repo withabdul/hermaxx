@@ -157,15 +157,15 @@ export function ModelsTab({ profile }: { profile: string }) {
     <div className="flex h-105 flex-col">
       {/* Current model + toolbar */}
       <div className="shrink-0 space-y-3 border-b border-line-soft px-5 pb-3 pt-4">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-[#ececf0] bg-white p-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-imsg-blue/8 text-imsg-blue">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-line-soft bg-white p-3.5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-imsg-blue/8 text-imsg-blue">
             <CpuIcon size={20} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-medium text-ink-faint">Active model</p>
             <p className="truncate font-mono text-[13.5px] font-medium text-ink">{current.model || "Not set"}</p>
           </div>
-          <span className="shrink-0 rounded-lg bg-surface-subtle px-2 py-1 text-[11px] text-[#64646f]">
+          <span className="shrink-0 rounded-lg bg-surface-subtle px-2 py-1 text-[11px] text-ink-mid">
             {currentLabel}
           </span>
         </div>
@@ -181,14 +181,14 @@ export function ModelsTab({ profile }: { profile: string }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search model or provider…"
-              className="h-8 w-full rounded-lg bg-surface-soft pl-8 pr-8 text-[12.5px] text-ink placeholder:text-ink-faint focus:outline-none"
+              className="h-8 w-full rounded-lg bg-surface-soft px-8 text-[12.5px] text-ink placeholder:text-ink-faint focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute right-1.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-ink-faint hover:bg-line hover:text-ink cursor-pointer"
+                className="absolute right-1.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-md text-ink-faint hover:bg-line hover:text-ink cursor-pointer"
               >
                 <XIcon size={11} />
               </button>
@@ -203,7 +203,7 @@ export function ModelsTab({ profile }: { profile: string }) {
             disabled={refreshing}
             title="Refresh model list from providers"
             aria-label="Refresh model list"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-soft text-ink-muted transition-colors hover:bg-line hover:text-ink disabled:pointer-events-none cursor-pointer"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-soft text-ink-muted transition-colors hover:bg-line hover:text-ink disabled:pointer-events-none cursor-pointer"
           >
             <ArrowClockwiseIcon size={14} className={refreshing ? "animate-spin" : undefined} />
           </button>
@@ -211,7 +211,7 @@ export function ModelsTab({ profile }: { profile: string }) {
       </div>
 
       {confirm && (
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#f0dfc0] bg-[#fffaf2] px-5 py-2 text-xs text-amber-800">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-warn-line bg-warn-bg px-5 py-2 text-xs text-amber-800">
           <span>{confirm.msg}</span>
           <div className="flex gap-1.5">
             <Button size="xs" variant="ghost" onClick={() => setConfirm(null)}>Cancel</Button>
@@ -269,7 +269,7 @@ export function ModelsTab({ profile }: { profile: string }) {
                           "group flex h-10 items-center justify-between gap-2 rounded-xl border px-3 text-left transition-colors",
                           active
                             ? "border-imsg-blue/25 bg-imsg-blue/6"
-                            : "border-[#ececf0] bg-white hover:border-line-strong hover:bg-surface-muted cursor-pointer",
+                            : "border-line-soft bg-white hover:border-line-strong hover:bg-surface-muted cursor-pointer",
                           !g.auth && "opacity-45",
                         )}
                       >
@@ -281,7 +281,7 @@ export function ModelsTab({ profile }: { profile: string }) {
                         ) : active ? (
                           <CheckIcon size={13} weight="bold" className="shrink-0 text-imsg-blue" />
                         ) : g.auth ? (
-                          <span className="shrink-0 text-[10.5px] font-medium text-ink-faint opacity-0 transition-opacity group-hover:opacity-100">
+                          <span className="shrink-0 text-[10.5px] font-medium text-ink-faint opacity-0 transition-opacity group-hover:opacity-100 pointer-coarse:opacity-100">
                             Use
                           </span>
                         ) : null}

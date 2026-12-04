@@ -16,6 +16,9 @@ Views (`src/components/nav/NavRail.tsx`): `chats`, `library`, `plugins`, `routin
 - Build: `bun run build` (runs `tsc -b` and `vite build`). The ">500 kB chunk" warning is known and harmless.
 - After code changes, typecheck and build. The user runs `bun run serve` (serves `dist/`) in their own terminal. Do not start `bun run dev` or `bun run serve`, and do not run browser tests, unless the user asks.
 - There is no test suite and no linter.
+- Do not add code comments (no `//`, `/* */`, JSDoc, or `{/* */}` in JSX). Do not delete or rewrite existing comments unless the code they describe changes.
+- Every UI change must work on mobile (below `lg`, 1024px) as well as desktop, without the user having to QA it. Check: touch has no right-click (use `useLongPress`), no hover (use `pointer-coarse:` for hover-only controls), small screens (no fixed-width side-by-side panes; use master-detail), safe-area insets, and the floating tab bar space (`TAB_BAR_SPACE`).
+- Tailwind classes must be canonical: `size-7` not `h-7 w-7`, `p-2` not `px-2 py-2`, `wrap-anywhere` not `[overflow-wrap:anywhere]`, theme scale values instead of arbitrary values that match them. No raw hex colors: use the `@theme` tokens in `src/index.css`, and add a token there if no token fits. To check a class string, run `echo "<classes>" | npx -y @tailwindcss/cli@latest canonicalize --css src/index.css --stream --format jsonl`. It also reorders classes; ignore order-only changes.
 
 ## Architecture
 

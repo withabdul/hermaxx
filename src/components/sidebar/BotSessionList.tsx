@@ -59,7 +59,7 @@ export function BotSessionList({
               >
                 <span
                   className={clsx(
-                    "h-1.5 w-1.5 shrink-0 rounded-full transition-[background-color,scale] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+                    "size-1.5 shrink-0 rounded-full transition-[background-color,scale] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
                     active
                       ? "scale-133 bg-imsg-blue"
                       : s.is_active

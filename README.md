@@ -15,6 +15,7 @@ Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients l
   - **Composer**: per-chat model picker, reasoning effort slider, and a context meter (how full the context window is) with a "start fresh" action (`Ctrl/⌘+Shift+K`).
   - **Header**: click the bot notch to show or hide the inspector.
   - **Inspector**: bot info, persona (`SOUL.md`) preview, the bot's skills with quick on/off switches, read-only memory (`MEMORY.md` / `USER.md`), and the bot's routines.
+- **Mobile layout** — below 1024 px: a floating glass tab bar (Chats, Library, Skills, Routines, System); an iMessage-style chat list that opens each chat full screen (back button and the system back gesture return to the list); the inspector opens as a bottom sheet. Safe-area insets are respected.
 - **Bot settings** — avatar, persona editor (`Ctrl/⌘+S`), and raw `config.yaml` editor.
 - **Library** — browse, preview, and download the files that bots create in their workspaces.
 - **Plugins & Skills** — per bot: enable, disable, edit, and lock skills (a locked skill cannot be edited by the bot); search, preview, install, and uninstall Skills Hub skills into one bot; badges for hub, bundled, and shared (`skills.external_dirs`) skills; the list reloads on the gateway's `skills.changed` event. Also: enable, disable, and test MCP servers; models; config.

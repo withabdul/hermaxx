@@ -13,7 +13,7 @@ import { formatDuration } from "@/lib/format";
 
 function LightDiff({ diff }: { diff: string }) {
   return (
-    <pre className="mt-1.5 overflow-x-auto rounded-lg border border-line-mid bg-white p-2 font-mono text-[11px] leading-[1.5]">
+    <pre className="mt-1.5 overflow-x-auto rounded-lg border border-line-mid bg-white p-2 font-mono text-[11px] leading-normal">
       {diff.split("\n").map((line, i) => (
         <div
           key={i}
@@ -40,14 +40,14 @@ export function ToolPill({ tool }: { tool: ChatToolCall }) {
   const expandable = Boolean(tool.argsText || tool.resultText || tool.inlineDiff);
 
   return (
-    <div className="max-w-[78%] overflow-hidden rounded-2xl border border-[#e6e6eb] bg-[#f9f9fb]">
+    <div className="max-w-[78%] overflow-hidden rounded-2xl border border-line bg-surface-muted">
       <button
         type="button"
         disabled={!expandable}
         onClick={() => expandable && setOpen((v) => !v)}
         className={clsx(
           "flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs",
-          expandable && "hover:bg-[#f0f0f4] cursor-pointer",
+          expandable && "hover:bg-surface-soft cursor-pointer",
         )}
       >
         <span className="flex min-w-0 items-center gap-1.5">
@@ -58,8 +58,8 @@ export function ToolPill({ tool }: { tool: ChatToolCall }) {
           ) : (
             <CheckCircleIcon size={13} className="shrink-0 text-ok" />
           )}
-          <TerminalWindowIcon size={12} className="shrink-0 text-[#8a8a96]" />
-          <span className="font-mono text-[11.5px] font-medium text-[#222228]">
+          <TerminalWindowIcon size={12} className="shrink-0 text-ink-faint" />
+          <span className="font-mono text-[11.5px] font-medium text-ink-soft">
             {tool.name}
           </span>
           {(tool.summary || tool.context) && (
@@ -68,14 +68,14 @@ export function ToolPill({ tool }: { tool: ChatToolCall }) {
             </span>
           )}
         </span>
-        <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] text-[#92929c] tabular">
+        <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] text-ink-faint tabular">
           {tool.durationS != null && <span>{formatDuration(tool.durationS)}</span>}
           {expandable && (open ? <CaretDownIcon size={10} /> : <CaretRightIcon size={10} />)}
         </span>
       </button>
 
       {open && expandable && (
-        <div className="border-t border-line bg-[#f4f4f7] px-3 py-2 text-[11px]">
+        <div className="border-t border-line bg-surface-subtle px-3 py-2 text-[11px]">
           {tool.argsText && (
             <pre className="max-h-32 overflow-auto font-mono text-zinc-600">
               {tool.argsText}

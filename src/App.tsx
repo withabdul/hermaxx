@@ -4,6 +4,7 @@ import type { CronJob } from "@/hermes/types";
 import { useBotChat } from "@/hooks/useBotChat";
 import { useBotRoutines } from "@/hooks/useBotRoutines";
 import { useBotSessions } from "@/hooks/useBotSessions";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { ChatPane } from "@/components/chat/ChatPane";
 import { BotInspector } from "@/components/inspector/BotInspector";
 import { BotSettingsModal, type BotSettingsTab } from "@/components/modals/BotSettingsModal";
@@ -11,6 +12,7 @@ import { ConnectionModal } from "@/components/modals/ConnectionModal";
 import { NewBotModal } from "@/components/modals/NewBotModal";
 import { RoutineModal } from "@/components/modals/RoutineModal";
 import { ToastStack } from "@/components/modals/ToastStack";
+import { MobileTabBar } from "@/components/nav/MobileTabBar";
 import { NavRail, type AppView } from "@/components/nav/NavRail";
 import { LibraryPage } from "@/components/pages/LibraryPage";
 import { ALL_BOTS } from "@/components/pages/PageShell";
@@ -31,7 +33,10 @@ function loadView(): AppView {
 function BotWorkspace() {
   const { activeBot, toasts, dismissToast } = useHermes();
 
+  const isMobile = useIsMobile();
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [mobileChatOpen, setMobileChatOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [connectionOpen, setConnectionOpen] = useState(false);
   const [newBotOpen, setNewBotOpen] = useState(false);
   const [view, setView] = useState<AppView>(loadView);
@@ -66,7 +71,27 @@ function BotWorkspace() {
   useEffect(() => {
     setSelectedSessionId(null);
     setDraftNewSession(false);
+    setSheetOpen(false);
   }, [activeBot?.name]);
+
+  useEffect(() => {
+    const onPop = () => {
+      setMobileChatOpen(false);
+      setSheetOpen(false);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const openMobileChat = () => {
+    if (!isMobile) return;
+    setMobileChatOpen(true);
+    if (!history.state?.hermaxxChat) history.pushState({ hermaxxChat: true }, "");
+  };
+  const closeMobileChat = () => {
+    setSheetOpen(false);
+    if (history.state?.hermaxxChat) history.back();
+    else setMobileChatOpen(false);
+  };
 
   const botSessions = useBotSessions(activeBot?.name);
   const routines = useBotRoutines(activeBot?.name);
@@ -88,17 +113,31 @@ function BotWorkspace() {
       setRoutinesFilter(bot);
     }
     setView(next);
+    setSheetOpen(false);
   };
 
+  const showInspector = isMobile ? sheetOpen : inspectorOpen;
+  const toggleInspector = () =>
+    isMobile ? setSheetOpen((v) => !v) : setInspectorOpen((v) => !v);
+  const chatScreen = !isMobile || mobileChatOpen;
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white text-ink">
-      <NavRail
-        view={view}
-        expanded={railExpanded}
-        onChangeView={(v) => openView(v)}
-        onToggleExpanded={() => setRailExpanded((v) => !v)}
-        onOpenConnection={() => setConnectionOpen(true)}
-      />
+    <div className="flex h-dvh w-screen overflow-hidden bg-white text-ink">
+      {isMobile ? (
+        <MobileTabBar
+          view={view}
+          hidden={view === "chats" && mobileChatOpen}
+          onChangeView={(v) => openView(v)}
+        />
+      ) : (
+        <NavRail
+          view={view}
+          expanded={railExpanded}
+          onChangeView={(v) => openView(v)}
+          onToggleExpanded={() => setRailExpanded((v) => !v)}
+          onOpenConnection={() => setConnectionOpen(true)}
+        />
+      )}
 
       {view === "library" && <LibraryPage />}
       {view === "plugins" && (
@@ -111,7 +150,15 @@ function BotWorkspace() {
 
       {view === "chats" && (
       <>
+      {(!isMobile || !mobileChatOpen) && (
       <BotSidebar
+        mobile={isMobile}
+        onOpenChat={() => {
+          setSelectedSessionId(null);
+          setDraftNewSession(false);
+          openMobileChat();
+        }}
+        onOpenConnection={() => setConnectionOpen(true)}
         activeAvatarState={chat.avatarState}
         activeSessionId={draftNewSession ? null : chat.sessionId}
         sessions={botSessions.sessions}
@@ -119,22 +166,27 @@ function BotWorkspace() {
         onSelectSession={(sid) => {
           setDraftNewSession(false);
           setSelectedSessionId(sid);
+          openMobileChat();
         }}
         onNewSession={() => {
           setSelectedSessionId(null);
           setDraftNewSession(true);
+          openMobileChat();
         }}
         onNewBot={() => setNewBotOpen(true)}
       />
+      )}
 
+      {chatScreen && (
       <ChatPane
         messages={chat.messages}
         loading={chat.loading}
         streaming={chat.streaming}
         avatarState={chat.avatarState}
         activeRequests={chat.activeRequests}
-        inspectorOpen={inspectorOpen}
-        onToggleInspector={() => setInspectorOpen((v) => !v)}
+        inspectorOpen={showInspector}
+        onToggleInspector={toggleInspector}
+        onBack={isMobile ? closeMobileChat : undefined}
         onSend={(text) => void chat.sendMessage(text)}
         onStop={() => void chat.interrupt()}
         sessionModel={chat.sessionModel}
@@ -148,14 +200,16 @@ function BotWorkspace() {
         onOpenBotSettings={() => openBotSettings()}
         onOpenConnection={() => setConnectionOpen(true)}
       />
+      )}
 
       <BotInspector
-          open={inspectorOpen}
+          open={showInspector}
+          variant={isMobile ? "sheet" : "panel"}
           bot={activeBot}
           avatarState={chat.avatarState}
           jobs={routines.jobs}
           loadingJobs={routines.loading}
-          onClose={() => setInspectorOpen(false)}
+          onClose={() => (isMobile ? setSheetOpen(false) : setInspectorOpen(false))}
           onOpenSettings={() => openBotSettings()}
           onAddRoutine={() => setRoutineModal({ open: true, job: null })}
           onEditRoutine={(job) => setRoutineModal({ open: true, job })}

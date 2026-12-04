@@ -30,6 +30,7 @@ interface ChatPaneProps {
   hasSession?: boolean;
   contextUsage?: ContextUsage | null;
   onStartFresh?: () => void;
+  onBack?: () => void;
 }
 
 const GAP_SEPARATOR_MS = 10 * 60 * 1000;
@@ -51,6 +52,7 @@ export function ChatPane({
   hasSession,
   contextUsage,
   onStartFresh,
+  onBack,
 }: ChatPaneProps) {
   const { activeBot, authNeeded, config, resolveServerRequest, rejectServerRequest } =
     useHermes();
@@ -70,10 +72,11 @@ export function ChatPane({
         avatarState={avatarState}
         inspectorOpen={inspectorOpen}
         onToggleInspector={onToggleInspector}
+        onBack={onBack}
       />
 
       {config.mode === "live" && authNeeded && (
-        <div className="relative z-20 flex items-center justify-between border-b border-line-soft bg-[#f5f9ff] px-5 py-2 text-[12.5px] text-blue-900">
+        <div className="relative z-20 flex items-center justify-between gap-3 border-b border-line-soft bg-info-bg px-5 py-2 max-lg:mt-15 max-lg:px-4 text-[12.5px] text-blue-900">
           <span className="inline-flex items-center gap-2">
             <LockSimpleIcon size={14} className="text-imsg-blue" />
             Sign in with your Hermes username &amp; password to connect.
@@ -86,7 +89,7 @@ export function ChatPane({
 
       {/* Transcript */}
       {/* overflow-x-hidden: overflow-y-auto alone turns the x axis to auto too */}
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6 pb-5 pt-16">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6 pb-5 pt-16 max-lg:px-3 max-lg:pt-[calc(env(safe-area-inset-top)+4rem)]">
         <div className="mx-auto max-w-3xl">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-24 text-[12.5px] text-ink-faint">
@@ -95,7 +98,7 @@ export function ChatPane({
             </div>
           ) : !activeBot ? (
             <div className="flex flex-col items-center justify-center py-28 text-center">
-              <p className="text-sm font-medium text-[#2c2c32]">
+              <p className="text-sm font-medium text-ink-soft">
                 {authNeeded ? "Connect to your Hermes VPS" : "Select a bot to start chatting"}
               </p>
               {authNeeded && (
@@ -131,7 +134,7 @@ export function ChatPane({
                     key={chip}
                     type="button"
                     onClick={() => onSend(chip)}
-                    className="rounded-full border border-line-mid bg-surface-card px-3.5 py-1.5 text-[12.5px] text-[#3a3a42] transition-colors hover:border-[#d0d0d8] hover:bg-[#efeff3] cursor-pointer"
+                    className="rounded-full border border-line-mid bg-surface-card px-3.5 py-1.5 text-[12.5px] text-ink-body transition-colors hover:border-line-strong hover:bg-line-soft cursor-pointer"
                   >
                     {chip}
                   </button>
@@ -154,7 +157,7 @@ export function ChatPane({
               return (
                 <div key={msg.id}>
                   {showTime && (
-                    <div className="my-4 text-center text-[11px] font-medium text-[#9a9aa4] tabular">
+                    <div className="my-4 text-center text-[11px] font-medium text-ink-subtle tabular">
                       {formatChatSeparator(msg.timestamp)}
                     </div>
                   )}
@@ -171,7 +174,7 @@ export function ChatPane({
       </div>
 
       {/* Bottom floating pill composer */}
-      <div className="shrink-0 bg-white px-6 pb-4 pt-2">
+      <div className="shrink-0 bg-white px-6 pb-4 pt-2 max-lg:px-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-3xl space-y-2.5">
           {activeRequests.map((req) => (
             <ApprovalCard

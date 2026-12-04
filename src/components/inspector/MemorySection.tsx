@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowClockwiseIcon, CaretDownIcon, SpinnerGapIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
+import { Collapse } from "@/components/ui/Collapse";
 import { useHermes } from "@/context/HermesContext";
 
 const OPEN_KEY = "hermaxx.inspector.memoryOpen";
@@ -81,10 +82,10 @@ export function MemorySection({ botName, profilePath }: { botName: string; profi
           type="button"
           onClick={toggleOpen}
           aria-expanded={open}
-          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#64646f] transition-colors hover:text-ink cursor-pointer"
+          className="tactile inline-flex origin-left items-center gap-1 text-[12.5px] font-medium text-ink-mid hover:text-ink cursor-pointer"
         >
           Memory
-          <CaretDownIcon size={11} className={clsx("transition-transform duration-200", !open && "-rotate-90")} />
+          <CaretDownIcon size={11} className={clsx("transition-[rotate] duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)]", !open && "-rotate-90")} />
         </button>
         {open && (
           <button
@@ -93,16 +94,16 @@ export function MemorySection({ botName, profilePath }: { botName: string; profi
             disabled={loading}
             title="Reload memory"
             aria-label="Reload memory"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-line-soft hover:text-ink disabled:pointer-events-none cursor-pointer"
+            className="tactile flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-line-soft hover:text-ink disabled:pointer-events-none cursor-pointer"
           >
             <ArrowClockwiseIcon size={13} className={loading ? "animate-spin" : undefined} />
           </button>
         )}
       </div>
 
-      {open && (
-        <div className="rounded-2xl border border-[#ececf0] bg-white">
-          <div className="flex gap-0.5 border-b border-[#f0f0f3] p-1.5" role="tablist" aria-label="Memory file">
+      <Collapse open={open}>
+        <div className="rounded-2xl border border-line-soft bg-white">
+          <div className="flex gap-0.5 border-b border-surface-soft p-1.5" role="tablist" aria-label="Memory file">
             {FILES.map((f) => {
               const count = entriesOf(data?.[f.key] ?? null).length;
               return (
@@ -113,7 +114,7 @@ export function MemorySection({ botName, profilePath }: { botName: string; profi
                   aria-selected={tab === f.key}
                   onClick={() => setTab(f.key)}
                   className={clsx(
-                    "inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1 text-[11.5px] font-medium transition-colors cursor-pointer",
+                    "tactile inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1 text-[11.5px] font-medium cursor-pointer",
                     tab === f.key ? "bg-surface-soft text-ink" : "text-ink-muted hover:text-ink",
                   )}
                 >
@@ -140,7 +141,7 @@ export function MemorySection({ botName, profilePath }: { botName: string; profi
                 {entries.map((entry, i) => (
                   <li
                     key={i}
-                    className="whitespace-pre-wrap rounded-lg bg-surface-subtle px-2.5 py-1.5 text-[11.5px] leading-[1.5] text-[#3a3a44] [overflow-wrap:anywhere]"
+                    className="whitespace-pre-wrap rounded-lg bg-surface-subtle px-2.5 py-1.5 text-[11.5px] leading-normal wrap-anywhere text-ink-body"
                   >
                     {entry}
                   </li>
@@ -149,11 +150,11 @@ export function MemorySection({ botName, profilePath }: { botName: string; profi
             )}
           </div>
 
-          <p className="border-t border-[#f0f0f3] px-3 py-1.5 text-[10.5px] text-ink-faint">
+          <p className="border-t border-surface-soft px-3 py-1.5 text-[10.5px] text-ink-faint">
             {current.hint} · read-only
           </p>
         </div>
-      )}
+      </Collapse>
     </div>
   );
 }

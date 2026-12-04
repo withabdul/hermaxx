@@ -31,7 +31,7 @@ export function ToastStack({
           <button
             type="button"
             onClick={() => onDismiss(t.id)}
-            className="text-[#a0a0aa] hover:text-ink cursor-pointer"
+            className="text-ink-subtle hover:text-ink cursor-pointer"
           >
             <XIcon size={13} />
           </button>

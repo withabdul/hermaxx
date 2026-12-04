@@ -30,6 +30,7 @@ interface BotInspectorProps {
   sessionModel?: { provider: string; model: string } | null;
   onSwitchModel?: (provider: string, model: string) => Promise<{ ok: boolean; output?: string }>;
   hasSession?: boolean;
+  variant?: "panel" | "sheet";
 }
 
 export function BotInspector({
@@ -52,6 +53,7 @@ export function BotInspector({
   sessionModel,
   onSwitchModel,
   hasSession,
+  variant = "panel",
 }: BotInspectorProps) {
   // One list for the info card and the Skills section, so both show the same numbers.
   const skillsState = useBotSkills(bot?.name ?? null, open);
@@ -59,28 +61,55 @@ export function BotInspector({
     ? { enabled: skillsState.skills.filter((s) => s.enabled).length, total: skillsState.skills.length }
     : null;
 
+  const sheet = variant === "sheet";
+
   return (
     // Outer shell animates width (same feel as NavRail); inner aside keeps a fixed width so content does not reflow.
     <div
       inert={!open}
       aria-hidden={!open}
       className={clsx(
-        "h-full shrink-0 overflow-hidden transition-[width] duration-200",
-        open ? "w-76" : "w-0",
+        sheet
+          ? clsx("fixed inset-0 z-40 flex items-end", !open && "pointer-events-none")
+          : clsx("h-full shrink-0 overflow-hidden transition-[width] duration-200", open ? "w-76" : "w-0"),
       )}
     >
-    <aside className="flex h-full w-76 flex-col border-l border-line bg-inspector">
+    {sheet && (
+      <div
+        onClick={onClose}
+        className={clsx(
+          "absolute inset-0 bg-black/25 transition-opacity duration-300",
+          open ? "opacity-100" : "opacity-0",
+        )}
+      />
+    )}
+    <aside
+      className={clsx(
+        "flex flex-col bg-inspector",
+        sheet
+          ? clsx(
+              "relative max-h-[88dvh] w-full rounded-t-[28px] shadow-[0_-12px_40px_-12px_rgba(0,0,0,0.25)] transition-transform duration-350 ease-[cubic-bezier(0.32,0.72,0,1)]",
+              open ? "translate-y-0" : "translate-y-full",
+            )
+          : "h-full w-76 border-l border-line",
+      )}
+    >
+      {sheet && <div aria-hidden className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-black/15" />}
       {/* Minimal header matching screenshot: < on left, gear + × on right */}
-      <div className="flex h-13 shrink-0 items-center justify-between px-3.5">
+      <div className={clsx("flex shrink-0 items-center justify-between px-3.5", sheet ? "h-11" : "h-13")}>
+        {sheet ? (
+          <span className="px-1 text-[15px] font-semibold tracking-[-0.015em] text-ink">Info</span>
+        ) : (
         <button
           type="button"
           onClick={onClose}
           title="Collapse panel"
           aria-label="Collapse panel"
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6e6e7a] transition-colors hover:bg-line-soft hover:text-ink cursor-pointer"
+          className="tactile flex size-7 items-center justify-center rounded-lg text-ink-mid hover:bg-line-soft hover:text-ink cursor-pointer"
         >
           <CaretRightIcon size={16} />
         </button>
+        )}
 
         <div className="flex items-center gap-1">
           {bot && (
@@ -89,7 +118,7 @@ export function BotInspector({
               onClick={onOpenSettings}
               title="Bot settings"
               aria-label="Bot settings"
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6e6e7a] transition-colors hover:bg-line-soft hover:text-ink cursor-pointer"
+              className="tactile flex size-7 items-center justify-center rounded-lg text-ink-mid hover:bg-line-soft hover:text-ink cursor-pointer"
             >
               <GearSixIcon size={16} />
             </button>
@@ -99,7 +128,7 @@ export function BotInspector({
             onClick={onClose}
             title="Close panel"
             aria-label="Close panel"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6e6e7a] transition-colors hover:bg-line-soft hover:text-ink cursor-pointer"
+            className="tactile flex size-7 items-center justify-center rounded-lg text-ink-mid hover:bg-line-soft hover:text-ink cursor-pointer"
           >
             <XIcon size={16} />
           </button>
@@ -107,7 +136,12 @@ export function BotInspector({
       </div>
 
       {/* Content */}
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-6 pt-1">
+      <div
+        className={clsx(
+          "min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pt-1",
+          sheet ? "overscroll-contain pb-[max(1.5rem,env(safe-area-inset-bottom))]" : "pb-6",
+        )}
+      >
         {bot && (
           <BotInfoCard
             bot={bot}
@@ -134,10 +168,10 @@ export function BotInspector({
               type="button"
               onClick={onOpenRoutines}
               title="Open all routines"
-              className="group inline-flex items-center gap-1 text-[12.5px] font-medium text-[#64646f] transition-colors hover:text-ink cursor-pointer"
+              className="tactile group inline-flex origin-left items-center gap-1 text-[12.5px] font-medium text-ink-mid hover:text-ink cursor-pointer"
             >
               Routines
-              <CaretRightIcon size={11} className="opacity-0 transition-opacity group-hover:opacity-100" />
+              <CaretRightIcon size={11} className="opacity-0 transition-opacity group-hover:opacity-100 pointer-coarse:opacity-100" />
             </button>
             {bot && (
               <button
@@ -145,7 +179,7 @@ export function BotInspector({
                 onClick={onAddRoutine}
                 title="Add routine"
                 aria-label="Add routine"
-                className="flex h-6 w-6 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-line-soft hover:text-ink cursor-pointer"
+                className="tactile flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-line-soft hover:text-ink cursor-pointer"
               >
                 <PlusIcon size={14} />
               </button>
@@ -162,7 +196,7 @@ export function BotInspector({
               type="button"
               onClick={onAddRoutine}
               disabled={!bot}
-              className="w-full rounded-xl border border-dashed border-line-strong px-3 py-4 text-center text-xs text-[#84848f] transition-colors hover:border-[#bdbdc7] hover:bg-white hover:text-[#33333a] cursor-pointer disabled:pointer-events-none"
+              className="tactile w-full rounded-xl border border-dashed border-line-strong px-3 py-4 text-center text-xs text-ink-faint hover:border-line-heavy hover:bg-white hover:text-ink-body cursor-pointer disabled:pointer-events-none"
             >
               No routines yet — click to schedule
             </button>

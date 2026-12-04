@@ -113,7 +113,7 @@ export function NewBotModal({ open, onClose }: { open: boolean; onClose: () => v
 
         <div className="space-y-1">
           <label className="text-xs font-medium text-ink-dim">
-            SOUL.md <span className="font-normal text-[#92929c]">(optional)</span>
+            SOUL.md <span className="font-normal text-ink-faint">(optional)</span>
           </label>
           <textarea
             rows={3}

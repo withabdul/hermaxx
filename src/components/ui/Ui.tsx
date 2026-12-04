@@ -9,7 +9,7 @@ const VARIANTS: Record<Variant, string> = {
   primary: "bg-imsg-blue text-white hover:bg-imsg-blue-dark font-medium border border-transparent",
   dark: "bg-ink text-white hover:bg-zinc-800 font-medium border border-transparent",
   secondary: "bg-white text-zinc-900 border border-line-strong hover:bg-surface-subtle font-medium",
-  ghost: "bg-transparent text-[#60606b] hover:bg-[#f0f0f3] hover:text-ink border border-transparent",
+  ghost: "bg-transparent text-ink-mid hover:bg-surface-soft hover:text-ink border border-transparent",
   danger: "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 font-medium",
 };
 
@@ -64,14 +64,14 @@ export function Switch({
         onChange(!checked);
       }}
       className={clsx(
-        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer disabled:opacity-45",
-        checked ? "bg-ok" : "bg-[#d6d6dc]",
+        "group relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer disabled:opacity-45",
+        checked ? "bg-ok" : "bg-line-strong",
       )}
     >
       <span
         className={clsx(
-          "inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200",
-          checked ? "translate-x-4.5" : "translate-x-0.5",
+          "inline-block size-4 rounded-full bg-white shadow-xs transition-[translate,width] duration-250 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-enabled:group-active:w-5",
+          checked ? "translate-x-4.5 group-enabled:group-active:translate-x-3.5" : "translate-x-0.5",
         )}
       />
     </button>
@@ -106,18 +106,18 @@ export function ModalFrame({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/25 p-4 backdrop-blur-[2px]"
-      onMouseDown={(e) => {
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/25 p-4 backdrop-blur-[2px] max-lg:pb-[max(1rem,env(safe-area-inset-bottom))] max-lg:pt-[max(1rem,env(safe-area-inset-top))]"
+      onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         className={clsx(
-          "animate-modal w-full overflow-hidden rounded-2xl border border-line-mid bg-white shadow-[0_24px_64px_-16px_rgba(0,0,0,0.18)]",
+          "animate-modal flex max-h-full w-full flex-col overflow-hidden rounded-2xl border border-line-mid bg-white shadow-[0_24px_64px_-16px_rgba(0,0,0,0.18)]",
           widthClass,
         )}
       >
-        <div className="flex items-center justify-between border-b border-line-soft px-5 py-3.5">
+        <div className="flex shrink-0 items-center justify-between border-b border-line-soft px-5 py-3.5">
           <div className="min-w-0">
             <h2 className="truncate text-[14.5px] font-semibold tracking-[-0.015em] text-ink">
               {title}
@@ -135,7 +135,7 @@ export function ModalFrame({
             <XIcon size={16} />
           </button>
         </div>
-        {children}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
       </div>
     </div>
   );

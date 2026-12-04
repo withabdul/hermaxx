@@ -89,8 +89,10 @@ export function ChatComposer({
     onSend(trimmed);
   };
 
+  const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
+
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !isTouch()) {
       e.preventDefault();
       submit();
     }
@@ -108,9 +110,9 @@ export function ChatComposer({
               setMenuOpen(false);
               onCompact();
             }}
-            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] text-[#222228] hover:bg-surface-soft cursor-pointer"
+            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] text-ink-soft hover:bg-surface-soft cursor-pointer"
           >
-            <BroomIcon size={15} className="text-[#6e6e78]" />
+            <BroomIcon size={15} className="text-ink-mid" />
             <span>Compact context</span>
           </button>
           <button
@@ -119,20 +121,20 @@ export function ChatComposer({
               setMenuOpen(false);
               onOpenBotSettings();
             }}
-            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] text-[#222228] hover:bg-surface-soft cursor-pointer"
+            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] text-ink-soft hover:bg-surface-soft cursor-pointer"
           >
-            <SmileyIcon size={15} className="text-[#6e6e78]" />
+            <SmileyIcon size={15} className="text-ink-mid" />
             <span>Customize avatar</span>
           </button>
         </div>
       )}
 
-      <div className="flex items-end gap-2 rounded-[26px] border border-[#e0e0e6] bg-white px-2 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors focus-within:border-[#c8c8d2]">
+      <div className="flex items-end gap-2 rounded-[26px] border border-line-mid bg-white px-2 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors focus-within:border-line-heavy">
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
           aria-label="Quick actions"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#64646f] transition-colors hover:bg-surface-soft hover:text-ink cursor-pointer"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink-mid transition-colors hover:bg-surface-soft hover:text-ink cursor-pointer"
         >
           <PlusIcon size={18} weight="regular" />
         </button>
@@ -147,7 +149,7 @@ export function ChatComposer({
           placeholder={
             streaming ? `Steer ${botLabel}...` : `Message ${botLabel}`
           }
-          className="max-h-35 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-[13.75px] leading-[1.4] text-ink placeholder:text-[#9c9ca6] focus:outline-none"
+          className="max-h-35 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-[13.75px] leading-[1.4] text-ink placeholder:text-ink-subtle focus:outline-none"
         />
 
         <ModelPickerPopover
@@ -172,7 +174,7 @@ export function ChatComposer({
             onClick={onStop}
             title="Stop generating"
             aria-label="Stop"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-transform active:scale-95 hover:bg-[#2c2c32] cursor-pointer"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-transform active:scale-95 hover:bg-ink-soft cursor-pointer"
           >
             <StopIcon size={13} weight="fill" />
           </button>
@@ -184,7 +186,7 @@ export function ChatComposer({
             title={streaming ? "Steer mid-run" : "Send message"}
             aria-label="Send"
             className={clsx(
-              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all active:scale-95 cursor-pointer",
+              "flex size-8 shrink-0 items-center justify-center rounded-full transition-all active:scale-95 cursor-pointer",
               hasText
                 ? "bg-imsg-blue text-white hover:bg-imsg-blue-dark"
                 : "bg-ink text-white/90 opacity-30 cursor-default",

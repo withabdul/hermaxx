@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
+  CaretLeftIcon,
   CheckIcon,
   DownloadSimpleIcon,
   MagnifyingGlassIcon,
@@ -30,6 +31,7 @@ export function SkillHubPanel({ profile, installedNames, hubOps, onInstall, onUn
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<SkillHubResult | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [preview, setPreview] = useState<SkillHubPreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
@@ -80,7 +82,7 @@ export function SkillHubPanel({ profile, installedNames, hubOps, onInstall, onUn
 
   return (
     <div className="flex min-h-0 flex-1 divide-x divide-line-soft">
-      <div className="flex w-62.5 shrink-0 flex-col">
+      <div className={clsx("flex w-62.5 shrink-0 flex-col max-lg:w-full", detailOpen && "max-lg:hidden")}>
         <form onSubmit={onSearch} className="border-b border-line-soft p-2.5">
           <div className="relative">
             <MagnifyingGlassIcon size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint" />
@@ -110,10 +112,13 @@ export function SkillHubPanel({ profile, installedNames, hubOps, onInstall, onUn
               <button
                 key={h.identifier}
                 type="button"
-                onClick={() => setSelected(h)}
+                onClick={() => {
+                  setSelected(h);
+                  setDetailOpen(true);
+                }}
                 className={clsx(
-                  "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left cursor-pointer",
-                  selected?.identifier === h.identifier ? "bg-[#ececf0]" : "hover:bg-[#f5f5f7]",
+                  "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left cursor-pointer max-lg:py-2.5",
+                  selected?.identifier === h.identifier ? "bg-line-soft max-lg:bg-transparent" : "hover:bg-surface-subtle",
                 )}
               >
                 <div className="min-w-0">
@@ -132,11 +137,19 @@ export function SkillHubPanel({ profile, installedNames, hubOps, onInstall, onUn
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={clsx("flex min-w-0 flex-1 flex-col", !detailOpen && "max-lg:hidden")}>
         {selected ? (
           <>
-            <div className="flex items-start justify-between gap-3 border-b border-line-soft px-4 py-2.5">
-              <div className="min-w-0">
+            <div className="flex items-start justify-between gap-3 border-b border-line-soft px-4 py-2.5 max-lg:flex-wrap max-lg:gap-2 max-lg:px-3">
+              <button
+              type="button"
+              onClick={() => setDetailOpen(false)}
+              aria-label="Back to list"
+              className="-ml-1.5 flex size-8 shrink-0 items-center justify-center rounded-full text-ink-dim transition-colors hover:bg-surface-soft active:scale-92 lg:hidden cursor-pointer"
+            >
+              <CaretLeftIcon size={17} weight="bold" />
+            </button>
+              <div className="min-w-0 max-lg:order-last max-lg:basis-full">
                 <p className="truncate font-mono text-xs font-medium text-zinc-900">{selected.name}</p>
                 <p className="mt-0.5 text-[11.5px] text-ink-muted">{selected.description}</p>
                 <p className="mt-1 truncate text-[10.5px] text-ink-faint">
@@ -176,7 +189,7 @@ export function SkillHubPanel({ profile, installedNames, hubOps, onInstall, onUn
                   <SpinnerGapIcon size={13} className="animate-spin" /> Loading preview…
                 </div>
               ) : preview?.skill_md ? (
-                <pre className="whitespace-pre-wrap font-mono text-xs leading-[1.6] text-[#222228] [overflow-wrap:anywhere]">
+                <pre className="whitespace-pre-wrap font-mono text-xs leading-[1.6] text-ink-soft wrap-anywhere">
                   {preview.skill_md}
                 </pre>
               ) : (

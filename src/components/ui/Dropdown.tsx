@@ -86,10 +86,11 @@ export function Dropdown({
       // Render in a portal (modals use overflow-hidden). Flip up when there is no room below.
       const gap = 6;
       const width = variant === "field" ? rect.width : POPOVER_WIDTH;
-      const left =
+      const preferred =
         variant === "field" || align === "left"
           ? rect.left
-          : Math.max(8, rect.right - width);
+          : rect.right - width;
+      const left = Math.max(8, Math.min(preferred, window.innerWidth - width - 8));
       const spaceBelow = window.innerHeight - rect.bottom;
       setPos(
         spaceBelow < POPOVER_MAX_HEIGHT + gap && rect.top > spaceBelow
@@ -156,7 +157,7 @@ export function Dropdown({
           variant === "field"
             ? clsx(
                 "h-9 w-full rounded-xl border bg-white px-3 text-[13px]",
-                open ? "border-imsg-blue" : "border-line-strong hover:border-[#c8c8d0]",
+                open ? "border-imsg-blue" : "border-line-strong hover:border-line-heavy",
               )
             : clsx(
                 "h-8 max-w-64 rounded-lg pl-2.5 pr-2 text-[12.5px] font-medium",

@@ -72,12 +72,12 @@ export function ContextMenu({ x, y, header, items, onClose }: ContextMenuProps) 
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) requestClose();
     };
-    window.addEventListener("mousedown", onDown, true);
+    window.addEventListener("pointerdown", onDown, true);
     window.addEventListener("scroll", requestClose, true);
     window.addEventListener("resize", requestClose);
     window.addEventListener("blur", requestClose);
     return () => {
-      window.removeEventListener("mousedown", onDown, true);
+      window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("scroll", requestClose, true);
       window.removeEventListener("resize", requestClose);
       window.removeEventListener("blur", requestClose);

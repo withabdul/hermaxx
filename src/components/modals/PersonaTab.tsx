@@ -136,7 +136,7 @@ export function PersonaTab({
           autoFocus
           placeholder={"# Bot name\n\nWho this bot is, how it talks, what it cares about…"}
           aria-label="SOUL.md"
-          className="min-h-0 flex-1 resize-none bg-neutral-50 p-4 font-mono text-[12.5px] leading-[1.65] text-[#1f1f25] placeholder:text-ink-subtle focus:outline-none"
+          className="min-h-0 flex-1 resize-none bg-neutral-50 p-4 font-mono text-[12.5px] leading-[1.65] text-ink placeholder:text-ink-subtle focus:outline-none"
         />
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">

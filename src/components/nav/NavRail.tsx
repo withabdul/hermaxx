@@ -9,7 +9,7 @@ import {
   type IconProps,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
-import { useHermes } from "@/context/HermesContext";
+import { AccountAvatar, useOperator } from "./AccountAvatar";
 
 export type AppView = "chats" | "library" | "plugins" | "routines" | "system";
 
@@ -35,21 +35,7 @@ export function NavRail({
   onToggleExpanded,
   onOpenConnection,
 }: NavRailProps) {
-  const { config, authUser, authNeeded, wsState, hostLabel } = useHermes();
-
-  const operatorName =
-    config.mode === "demo"
-      ? "Demo Sandbox"
-      : authUser?.display_name || authUser?.username || authUser?.user_id || (authNeeded ? "Sign in" : hostLabel);
-  const initials = operatorName.slice(0, 2).toUpperCase();
-  const dotClass =
-    config.mode === "demo"
-      ? "bg-amber-500"
-      : wsState === "open"
-        ? "bg-ok"
-        : wsState === "connecting" || wsState === "reconnecting"
-          ? "bg-amber-500"
-          : "bg-red-500";
+  const { name: operatorName, authNeeded } = useOperator();
 
   const rowClass = (active: boolean) =>
     clsx(
@@ -118,15 +104,12 @@ export function NavRail({
           type="button"
           onClick={onOpenConnection}
           title={expanded ? undefined : operatorName}
-          className="flex w-full items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-left transition-colors hover:bg-line cursor-pointer"
+          className="flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left transition-colors hover:bg-line cursor-pointer"
         >
-          <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-semibold text-white">
-            {initials}
-            <span className={clsx("absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-rail", dotClass)} />
-          </span>
+          <AccountAvatar />
           {expanded && (
             <>
-              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#1c1c21]">{operatorName}</span>
+              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{operatorName}</span>
               {authNeeded && (
                 <span className="rounded-full bg-imsg-blue px-2 py-0.5 text-[10px] font-medium text-white">Login</span>
               )}

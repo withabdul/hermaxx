@@ -59,7 +59,7 @@ export function ServeSetupHint({ domain, username }: { domain: string; username:
           </p>
 
           <div className="flex items-center justify-between gap-2">
-            <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#e9e9ee] p-0.5">
+            <div className="grid grid-cols-2 gap-1 rounded-lg bg-line p-0.5">
               {(["prompt", "commands"] as const).map((t) => (
                 <button
                   key={t}

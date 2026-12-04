@@ -75,12 +75,12 @@ export function BotSettingsModal({
               "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-medium cursor-pointer",
               tab === t.id
                 ? "bg-white text-ink shadow-xs border border-line-mid"
-                : "text-[#6d6d78] hover:text-ink border border-transparent",
+                : "text-ink-mid hover:text-ink border border-transparent",
             )}
           >
             {t.label}
             {t.id === "persona" && personaDirty && (
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-label="unsaved changes" />
+              <span className="size-1.5 rounded-full bg-amber-500" aria-label="unsaved changes" />
             )}
           </button>
         ))}

@@ -44,13 +44,13 @@ export function BotInfoCard({
   const badge = STATE_BADGE[avatarState];
 
   return (
-    <div className="rounded-2xl border border-[#ececf0] bg-white p-4">
+    <div className="rounded-2xl border border-line-soft bg-white p-4">
       <div className="flex items-center gap-3.5">
         <button
           type="button"
           onClick={onEditBot}
           title="Customize avatar"
-          className="rounded-2xl p-1 transition-colors hover:bg-surface-subtle cursor-pointer"
+          className="tactile rounded-2xl p-1 hover:bg-surface-subtle cursor-pointer"
         >
           <BotAvatar
             botName={bot.name}
@@ -67,22 +67,22 @@ export function BotInfoCard({
               {formatBotName(bot)}
             </h3>
           </div>
-          <div className="mt-1 inline-flex items-center gap-1.5 text-[11.5px] text-[#6d6d78]">
-            <span className={clsx("h-1.5 w-1.5 rounded-full", badge.dot)} />
+          <div className="mt-1 inline-flex items-center gap-1.5 text-[11.5px] text-ink-mid">
+            <span className={clsx("size-1.5 rounded-full", badge.dot)} />
             <span>{badge.label}</span>
-            <span className="text-[#c8c8d0]">·</span>
+            <span className="text-line-heavy">·</span>
             <span className="font-mono text-[11px] text-ink-faint">{bot.name}</span>
           </div>
         </div>
       </div>
 
       {bot.description && (
-        <p className="mt-3 line-clamp-3 text-xs leading-[1.48] text-[#686873]">
+        <p className="mt-3 line-clamp-3 text-xs leading-[1.48] text-ink-mid">
           {bot.description}
         </p>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#f0f0f3] pt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-surface-soft pt-3">
         {/* Same picker as the chat composer, so both places switch models the same way. */}
         <ModelPickerPopover
           variant="chip"
@@ -99,7 +99,7 @@ export function BotInfoCard({
             title={skillStats
               ? `${skillStats.enabled} enabled of ${skillStats.total} skills · open Plugins & Skills`
               : "Open Plugins & Skills"}
-            className="inline-flex items-center gap-1 rounded-lg bg-surface-subtle px-2 py-1 text-[11px] text-[#64646f] tabular transition-colors hover:bg-line cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-lg bg-surface-subtle px-2 py-1 text-[11px] text-ink-mid tabular tactile hover:bg-line cursor-pointer"
           >
             <SparkleIcon size={11} className="text-ink-muted" />
             {skillStats ? `${skillStats.enabled}/${skillStats.total}` : bot.skill_count} skills

@@ -61,7 +61,7 @@ export function McpTab({ profile }: { profile: string }) {
   if (servers.length === 0) {
     return (
       <div className="flex h-75 flex-col items-center justify-center gap-2 text-center text-[13px] text-ink-muted">
-        <PlugIcon size={24} className="text-[#b0b0ba]" />
+        <PlugIcon size={24} className="text-ink-ghost" />
         <p>No MCP servers configured for this profile.</p>
       </div>
     );
@@ -74,7 +74,7 @@ export function McpTab({ profile }: { profile: string }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="font-mono text-[13px] font-semibold text-ink">{srv.name}</span>
-              <span className="rounded-md bg-surface-soft px-1.5 py-0.5 font-mono text-[10.5px] text-[#6d6d78]">
+              <span className="rounded-md bg-surface-soft px-1.5 py-0.5 font-mono text-[10.5px] text-ink-mid">
                 {srv.transport || "stdio"}
               </span>
             </div>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  CaretLeftIcon,
   FloppyDiskIcon,
   LockSimpleIcon,
   LockSimpleOpenIcon,
@@ -23,6 +24,11 @@ export function SkillsTab({ profile }: { profile: string }) {
   const [mode, setMode] = useState<Mode>("installed");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const openSkill = (name: string) => {
+    setSelected(name);
+    setDetailOpen(true);
+  };
   const [saved, setSaved] = useState("");
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -93,8 +99,8 @@ export function SkillsTab({ profile }: { profile: string }) {
   return (
     <div className="flex h-110 flex-col">
       <div className="flex items-center gap-3 border-b border-line-soft px-2.5 py-2">
-        <div className="w-60">{modeSwitch}</div>
-        <p className="truncate text-[11px] text-ink-faint">
+        <div className="w-60 max-lg:flex-1">{modeSwitch}</div>
+        <p className="truncate text-[11px] text-ink-faint max-lg:hidden">
           Skills in <span className="font-medium text-ink-muted">{profile}</span> only. Other bots do not see them.
         </p>
       </div>
@@ -118,7 +124,7 @@ export function SkillsTab({ profile }: { profile: string }) {
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 divide-x divide-line-soft">
-          <div className="flex w-62.5 shrink-0 flex-col">
+          <div className={clsx("flex w-62.5 shrink-0 flex-col max-lg:w-full", detailOpen && "max-lg:hidden")}>
             <div className="border-b border-line-soft p-2.5">
               <div className="relative">
                 <MagnifyingGlassIcon size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint" />
@@ -142,11 +148,11 @@ export function SkillsTab({ profile }: { profile: string }) {
                   key={s.name}
                   role="button"
                   tabIndex={0}
-                  onClick={() => setSelected(s.name)}
-                  onKeyDown={(e) => e.key === "Enter" && setSelected(s.name)}
+                  onClick={() => openSkill(s.name)}
+                  onKeyDown={(e) => e.key === "Enter" && openSkill(s.name)}
                   className={clsx(
-                    "flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 cursor-pointer",
-                    selected === s.name ? "bg-[#ececf0]" : "hover:bg-[#f5f5f7]",
+                    "flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 cursor-pointer max-lg:py-2.5",
+                    selected === s.name ? "bg-line-soft max-lg:bg-transparent" : "hover:bg-surface-subtle",
                   )}
                 >
                   <div className="min-w-0">
@@ -160,18 +166,30 @@ export function SkillsTab({ profile }: { profile: string }) {
                     </div>
                   </div>
                   {/* Lock only blocks agent edits, so the user can still switch it. */}
-                  <Switch checked={s.enabled} onChange={(v) => void toggle(s.name, v)} />
+                  <span onClick={(e) => e.stopPropagation()} className="flex shrink-0">
+                    <Switch checked={s.enabled} onChange={(v) => void toggle(s.name, v)} />
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className={clsx("flex min-w-0 flex-1 flex-col", !detailOpen && "max-lg:hidden")}>
             {current ? (
               <>
-                <div className="flex items-center justify-between gap-2 border-b border-line-soft px-4 py-2">
-                  <span className="truncate font-mono text-xs font-medium text-zinc-900">
-                    {current.name}/SKILL.md
+                <div className="flex items-center justify-between gap-2 border-b border-line-soft px-4 py-2 max-lg:px-3">
+                  <span className="flex min-w-0 items-center gap-1">
+                    <button
+                type="button"
+                onClick={() => setDetailOpen(false)}
+                aria-label="Back to list"
+                className="-ml-1.5 flex size-8 shrink-0 items-center justify-center rounded-full text-ink-dim transition-colors hover:bg-surface-soft active:scale-92 lg:hidden cursor-pointer"
+              >
+                <CaretLeftIcon size={17} weight="bold" />
+              </button>
+                    <span className="truncate font-mono text-xs font-medium text-zinc-900">
+                      {current.name}<span className="max-lg:hidden">/SKILL.md</span>
+                    </span>
                   </span>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <Button
@@ -183,7 +201,7 @@ export function SkillsTab({ profile }: { profile: string }) {
                       onClick={() => void setLocked(current.name, !current.locked)}
                     >
                       {current.locked ? <LockSimpleIcon size={13} weight="bold" /> : <LockSimpleOpenIcon size={13} />}
-                      {current.locked ? "Locked" : "Lock"}
+                      <span className="max-lg:hidden">{current.locked ? "Locked" : "Lock"}</span>
                     </Button>
                     {current.provenance === "hub" && (
                       <Button
@@ -196,7 +214,7 @@ export function SkillsTab({ profile }: { profile: string }) {
                         {hubOps.some((o) => o.kind === "uninstall" && o.key === current.name)
                           ? <SpinnerGapIcon size={13} className="animate-spin" />
                           : <TrashIcon size={13} />}
-                        Uninstall
+                        <span className="max-lg:hidden">Uninstall</span>
                       </Button>
                     )}
                     <Button size="xs" variant="primary" disabled={draft === saved || saving} onClick={() => void onSave()}>
@@ -214,7 +232,7 @@ export function SkillsTab({ profile }: { profile: string }) {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   spellCheck={false}
-                  className="min-h-0 flex-1 resize-none bg-neutral-50 p-4 font-mono text-xs leading-[1.6] text-[#222228] focus:outline-none"
+                  className="min-h-0 flex-1 resize-none bg-neutral-50 p-4 font-mono text-xs leading-[1.6] text-ink-soft focus:outline-none"
                 />
               </>
             ) : (

@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
 import { useAvatarTrick } from "@/hooks/useAvatarTrick";
+import { useLongPress } from "@/hooks/useLongPress";
 import clsx from "clsx";
 import type { BotLiveState } from "@/hermes/rpcTypes";
 import type { BotProfile } from "@/hermes/types";
@@ -71,6 +72,7 @@ function PinnedTile({
   onContextMenu,
 }: PinnedTileProps) {
   const trick = useAvatarTrick(liveState);
+  const longPress = useLongPress(onContextMenu, (e) => onContextMenu(menuPoint(e)));
   const busy = liveState === "thinking" || liveState === "working";
   const waiting = liveState === "waiting";
   const label = formatBotName(bot);
@@ -80,16 +82,13 @@ function PinnedTile({
       type="button"
       onClick={onSelect}
       {...trick.handlers}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onContextMenu(menuPoint(e));
-      }}
+      {...longPress}
       title={label}
       aria-pressed={selected}
       className={clsx(
         // Width = one third of the row minus its two 0.25rem gaps, same size as the old 3-col grid.
-        "animate-modal group relative flex w-[calc((100%-0.5rem)/3)] min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 pb-2 pt-3 transition-colors duration-150 cursor-pointer",
-        selected ? "bg-[#e5e5ea]" : highlighted ? "bg-line-soft" : "hover:bg-line-soft",
+        "animate-modal group relative flex [-webkit-touch-callout:none] w-[calc((100%-0.5rem)/3)] min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 pb-2 pt-3 transition-colors duration-150 cursor-pointer",
+        selected ? "bg-line-mid" : highlighted ? "bg-line-soft" : "hover:bg-line-soft",
       )}
     >
       <span className="relative">
@@ -106,7 +105,7 @@ function PinnedTile({
             {[0, 1, 2].map((i) => (
               <span
                 key={i}
-                className="typing-dot h-1 w-1 rounded-full bg-ink-muted"
+                className="typing-dot size-1 rounded-full bg-ink-muted"
                 style={{ animationDelay: `${i * 0.16}s` }}
               />
             ))}
@@ -118,7 +117,7 @@ function PinnedTile({
           </span>
         )}
         {unread && !busy && !waiting && (
-          <span className="absolute -left-0.5 top-0.5 h-3 w-3 rounded-full border-2 border-rail bg-imsg-blue" />
+          <span className="absolute -left-0.5 top-0.5 size-3 rounded-full border-2 border-rail bg-imsg-blue" />
         )}
       </span>
 

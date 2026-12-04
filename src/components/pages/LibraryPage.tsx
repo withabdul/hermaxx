@@ -31,7 +31,7 @@ function isText(e: ManagedFileEntry) {
 }
 
 function EntryIcon({ entry }: { entry: ManagedFileEntry }) {
-  if (entry.is_directory) return <FolderIcon size={18} weight="fill" className="text-[#8fb3e8]" />;
+  if (entry.is_directory) return <FolderIcon size={18} weight="fill" className="text-folder" />;
   if (isImage(entry)) return <FileImageIcon size={18} className="text-ink-muted" />;
   if (isText(entry)) return <FileTextIcon size={18} className="text-ink-muted" />;
   return <FileIcon size={18} className="text-ink-muted" />;
@@ -171,7 +171,7 @@ export function LibraryPage() {
             onClick={() => setShowHidden((v) => !v)}
             title={showHidden ? "Hide hidden files" : "Show hidden files"}
             aria-label={showHidden ? "Hide hidden files" : "Show hidden files"}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer"
+            className="flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer"
           >
             {showHidden ? <EyeIcon size={15} /> : <EyeSlashIcon size={15} />}
           </button>
@@ -180,17 +180,17 @@ export function LibraryPage() {
             onClick={() => listing && void load(listing.path)}
             title="Refresh"
             aria-label="Refresh"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer"
+            className="flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer"
           >
             <ArrowClockwiseIcon size={15} className={loading ? "animate-spin" : undefined} />
           </button>
         </>
       }
     >
-      <div className="flex h-full divide-x divide-line-soft">
+      <div className="relative flex h-full divide-x divide-line-soft max-lg:flex-col max-lg:divide-x-0">
         {/* Workspaces */}
-        <div className="flex w-60 shrink-0 flex-col overflow-y-auto bg-surface-muted p-2">
-          <p className="px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wide text-ink-faint">Workspaces</p>
+        <div className="flex w-60 shrink-0 flex-col overflow-y-auto bg-surface-muted p-2 max-lg:w-full max-lg:flex-row max-lg:gap-1.5 max-lg:overflow-x-auto max-lg:overflow-y-hidden max-lg:border-b max-lg:border-line-soft">
+          <p className="max-lg:hidden px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wide text-ink-faint">Workspaces</p>
           {loadingWorkspaces && workspaces.length === 0 ? (
             <div className="flex items-center gap-2 px-2 py-3 text-xs text-ink-faint">
               <SpinnerGapIcon size={13} className="animate-spin" /> Loading…
@@ -205,12 +205,12 @@ export function LibraryPage() {
                   onClick={() => setWorkspace(ws)}
                   title={ws.path ?? "Server default folder"}
                   className={clsx(
-                    "mb-0.5 flex w-full flex-col gap-1.5 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer",
+                    "mb-0.5 flex w-full flex-col gap-1.5 rounded-xl max-lg:mb-0 max-lg:w-auto max-lg:max-w-52 max-lg:shrink-0 px-2.5 py-2 text-left transition-colors cursor-pointer",
                     active ? "bg-white shadow-xs border border-line-mid" : "border border-transparent hover:bg-line",
                   )}
                 >
                   <span className="flex items-center gap-2">
-                    <FolderIcon size={15} weight="fill" className="shrink-0 text-[#8fb3e8]" />
+                    <FolderIcon size={15} weight="fill" className="shrink-0 text-folder" />
                     <span className="truncate text-[13px] font-medium text-ink">{ws.label}</span>
                   </span>
                   <span className="flex items-center gap-1" title={ws.bots.map(botLabel).join(", ")}>
@@ -278,7 +278,7 @@ export function LibraryPage() {
                       <span className="w-20 shrink-0 text-right text-xs text-ink-faint tabular">
                         {entry.is_directory ? "" : formatBytes(entry.size)}
                       </span>
-                      <span className="w-24 shrink-0 text-right text-xs text-ink-faint">
+                      <span className="w-24 shrink-0 text-right text-xs text-ink-faint max-lg:hidden">
                         {entry.mtime ? formatRosterTime(entry.mtime * 1000) : ""}
                       </span>
                       <span className="w-7 shrink-0">
@@ -291,7 +291,7 @@ export function LibraryPage() {
                               e.stopPropagation();
                               void download(entry);
                             }}
-                            className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted opacity-0 transition-opacity hover:bg-white hover:text-ink group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                            className="flex size-7 items-center justify-center rounded-md text-ink-muted opacity-0 transition-opacity hover:bg-white hover:text-ink group-hover:opacity-100 focus:opacity-100 max-lg:opacity-100 pointer-coarse:opacity-100 cursor-pointer"
                           >
                             <DownloadSimpleIcon size={14} />
                           </button>
@@ -307,7 +307,7 @@ export function LibraryPage() {
 
         {/* Preview */}
         {preview && (
-          <div className="flex w-96 shrink-0 flex-col bg-inspector">
+          <div className="flex w-96 shrink-0 flex-col bg-inspector max-lg:absolute max-lg:inset-0 max-lg:z-10 max-lg:w-full">
             <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line-soft px-3">
               <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink">{preview.entry.name}</span>
               <button
@@ -315,7 +315,7 @@ export function LibraryPage() {
                 onClick={() => void download(preview.entry)}
                 title="Download"
                 aria-label="Download"
-                className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-line-soft hover:text-ink cursor-pointer"
+                className="flex size-7 items-center justify-center rounded-md text-ink-muted hover:bg-line-soft hover:text-ink cursor-pointer"
               >
                 <DownloadSimpleIcon size={14} />
               </button>
@@ -324,7 +324,7 @@ export function LibraryPage() {
                 onClick={() => setPreview(null)}
                 title="Close preview"
                 aria-label="Close preview"
-                className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-line-soft hover:text-ink cursor-pointer"
+                className="flex size-7 items-center justify-center rounded-md text-ink-muted hover:bg-line-soft hover:text-ink cursor-pointer"
               >
                 <XIcon size={14} />
               </button>
@@ -339,7 +339,7 @@ export function LibraryPage() {
                 <img src={preview.url} alt={preview.entry.name} className="mx-auto max-w-full rounded-lg border border-line-soft" />
               )}
               {preview.kind === "text" && (
-                <pre className="whitespace-pre-wrap break-words font-mono text-[11.5px] leading-relaxed text-[#2c2c32]">
+                <pre className="whitespace-pre-wrap wrap-break-word font-mono text-[11.5px] leading-relaxed text-ink-soft">
                   {preview.text}
                 </pre>
               )}

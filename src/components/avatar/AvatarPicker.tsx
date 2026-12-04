@@ -39,7 +39,7 @@ export function AvatarPicker({ botName, value, onChange }: AvatarPickerProps) {
                 type="button"
                 onClick={() => onChange({ ...value, eyeColor: eye })}
                 className={clsx(
-                  "h-5 w-5 rounded-full border transition-transform cursor-pointer",
+                  "size-5 rounded-full border transition-transform cursor-pointer",
                   value.eyeColor === eye
                     ? "scale-110 ring-2 ring-imsg-blue ring-offset-1"
                     : "border-zinc-300",
@@ -54,7 +54,7 @@ export function AvatarPicker({ botName, value, onChange }: AvatarPickerProps) {
 
       {/* Colors */}
       <div className="space-y-1.5">
-        <span className="text-[11.5px] font-medium text-[#64646f]">Color</span>
+        <span className="text-[11.5px] font-medium text-ink-mid">Color</span>
         <div className="flex flex-wrap gap-2">
           {AVATAR_COLORS.map((color) => (
             <button
@@ -62,7 +62,7 @@ export function AvatarPicker({ botName, value, onChange }: AvatarPickerProps) {
               type="button"
               onClick={() => onChange({ ...value, color })}
               className={clsx(
-                "h-7 w-7 rounded-full transition-transform cursor-pointer",
+                "size-7 rounded-full transition-transform cursor-pointer",
                 value.color === color
                   ? "scale-110 ring-2 ring-imsg-blue ring-offset-2"
                   : "hover:scale-105",
@@ -76,7 +76,7 @@ export function AvatarPicker({ botName, value, onChange }: AvatarPickerProps) {
 
       {/* Shapes */}
       <div className="space-y-1.5">
-        <span className="text-[11.5px] font-medium text-[#64646f]">Shape</span>
+        <span className="text-[11.5px] font-medium text-ink-mid">Shape</span>
         <div className="grid grid-cols-7 gap-1.5">
           {AVATAR_SHAPES.map((shape) => {
             const active = value.shapeId === shape.id;
@@ -90,7 +90,7 @@ export function AvatarPicker({ botName, value, onChange }: AvatarPickerProps) {
                   "flex flex-col items-center justify-center rounded-xl border p-1.5 transition-colors cursor-pointer",
                   active
                     ? "border-imsg-blue bg-imsg-blue/7"
-                    : "border-transparent bg-surface-subtle hover:bg-[#ebebef]",
+                    : "border-transparent bg-surface-subtle hover:bg-line",
                 )}
               >
                 <BotAvatar

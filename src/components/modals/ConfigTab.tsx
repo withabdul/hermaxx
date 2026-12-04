@@ -68,7 +68,7 @@ export function ConfigTab({ profile }: { profile: string }) {
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         spellCheck={false}
-        className="min-h-0 flex-1 resize-none bg-neutral-50 p-4 font-mono text-xs leading-[1.6] text-[#1f1f25] focus:outline-none"
+        className="min-h-0 flex-1 resize-none bg-neutral-50 p-4 font-mono text-xs leading-[1.6] text-ink focus:outline-none"
       />
     </div>
   );

@@ -69,7 +69,7 @@ export function ContextMeter({
         aria-label={label}
         aria-expanded={open}
         className={clsx(
-          "flex h-8 w-8 items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40 cursor-pointer",
+          "flex size-8 items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40 cursor-pointer",
           open ? "bg-surface-soft" : "hover:bg-surface-soft",
         )}
       >
@@ -126,9 +126,9 @@ export function ContextMeter({
                 setOpen(false);
                 onCompact();
               }}
-              className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] text-[#222228] hover:bg-surface-soft cursor-pointer"
+              className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] text-ink-soft hover:bg-surface-soft cursor-pointer"
             >
-              <ArrowsInIcon size={15} className="text-[#6e6e78]" />
+              <ArrowsInIcon size={15} className="text-ink-mid" />
               <span className="flex-1">Compact context</span>
             </button>
             <button
@@ -137,9 +137,9 @@ export function ContextMeter({
                 setOpen(false);
                 onStartFresh();
               }}
-              className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] text-[#222228] hover:bg-surface-soft cursor-pointer"
+              className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] text-ink-soft hover:bg-surface-soft cursor-pointer"
             >
-              <ArrowCounterClockwiseIcon size={15} className="text-[#6e6e78]" />
+              <ArrowCounterClockwiseIcon size={15} className="text-ink-mid" />
               <span className="flex-1">Start fresh</span>
               <kbd className="rounded-md border border-line-mid bg-surface-subtle px-1.5 py-0.5 font-sans text-[10.5px] text-ink-muted">
                 {IS_MAC ? "⌘ ⇧ K" : "Ctrl Shift K"}

@@ -82,7 +82,7 @@ export function ConnectionModal({ open, onClose }: { open: boolean; onClose: () 
   return (
     <ModalFrame open={open} onClose={onClose} title="Hermes Connection" subtitle="Connect to hermes serve on your VPS">
       <form onSubmit={submit} className="space-y-4 p-5">
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#f1f1f4] p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-soft p-1">
           {(["live", "demo"] as const).map((m) => (
             <button
               key={m}
@@ -99,7 +99,7 @@ export function ConnectionModal({ open, onClose }: { open: boolean; onClose: () 
         </div>
 
         {mode === "demo" ? (
-          <p className="rounded-xl border border-line bg-surface-muted p-3.5 text-[12.5px] text-[#5e5e69]">
+          <p className="rounded-xl border border-line bg-surface-muted p-3.5 text-[12.5px] text-ink-mid">
             Preview Bot Mode locally with animated <code className="font-mono">open-bot-avatar</code> states, streaming bubbles, and approval cards (try sending <span className="font-mono text-ink">restart caddy</span>).
           </p>
         ) : (
@@ -118,7 +118,7 @@ export function ConnectionModal({ open, onClose }: { open: boolean; onClose: () 
               </div>
             )}
 
-            <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#f1f1f4] p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface-soft p-1">
               {AUTH_OPTIONS.map((t) => (
                 <button
                   key={t.id}

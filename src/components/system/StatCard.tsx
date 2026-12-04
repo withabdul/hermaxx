@@ -82,7 +82,7 @@ export function MiniStats({ items }: { items: Array<[label: string, value: strin
   return (
     <div className="grid grid-cols-3 gap-1 text-center">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-lg bg-amber-100/60 px-1 py-1">
+        <div key={label} className="rounded-lg bg-amber-100/60 p-1">
           <div className="text-[10px] font-medium uppercase tracking-wide text-orange-700">{label}</div>
           <div className="text-[12px] font-semibold text-ink tabular">{value}</div>
         </div>
@@ -113,7 +113,7 @@ export function StatCard({
   return (
     <section className={clsx("flex flex-col gap-3 rounded-2xl border p-4", t.card)}>
       <div className="flex items-center gap-2">
-        <span className={clsx("flex h-7 w-7 items-center justify-center rounded-lg text-white", t.chip)}>{icon}</span>
+        <span className={clsx("flex size-7 items-center justify-center rounded-lg text-white", t.chip)}>{icon}</span>
         <span className={clsx("text-[12px] font-semibold uppercase tracking-wide", t.label)}>{title}</span>
       </div>
       <div>

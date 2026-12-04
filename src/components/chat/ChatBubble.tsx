@@ -14,9 +14,9 @@ interface ChatBubbleProps {
 function TypingIndicator() {
   return (
     <div className="inline-flex items-center gap-1 py-1.5 px-0.5" aria-label="Typing">
-      <span className="typing-dot h-2 w-2 rounded-full bg-[#8e8e98]" style={{ animationDelay: "0ms" }} />
-      <span className="typing-dot h-2 w-2 rounded-full bg-[#8e8e98]" style={{ animationDelay: "160ms" }} />
-      <span className="typing-dot h-2 w-2 rounded-full bg-[#8e8e98]" style={{ animationDelay: "320ms" }} />
+      <span className="typing-dot size-2 rounded-full bg-ink-faint" style={{ animationDelay: "0ms" }} />
+      <span className="typing-dot size-2 rounded-full bg-ink-faint" style={{ animationDelay: "160ms" }} />
+      <span className="typing-dot size-2 rounded-full bg-ink-faint" style={{ animationDelay: "320ms" }} />
     </div>
   );
 }
@@ -47,7 +47,7 @@ export function ChatBubble({ message, isFirstInGroup, isLastInGroup }: ChatBubbl
             isFirstInGroup && isLastInGroup && "rounded-[20px] rounded-br-md imsg-tail-me",
             isFirstInGroup && !isLastInGroup && "rounded-[20px] rounded-br-md",
             !isFirstInGroup && !isLastInGroup && "rounded-[20px] rounded-r-md",
-            !isFirstInGroup && isLastInGroup && "rounded-[20px] rounded-tr-md rounded-br-md imsg-tail-me",
+            !isFirstInGroup && isLastInGroup && "rounded-[20px] rounded-r-md imsg-tail-me",
           )}
         >
           <Markdown content={message.text} inverted />
@@ -79,7 +79,7 @@ export function ChatBubble({ message, isFirstInGroup, isLastInGroup }: ChatBubbl
               isFirstInGroup && isLastInGroup && "rounded-[20px] rounded-bl-md imsg-tail-bot",
               isFirstInGroup && !isLastInGroup && "rounded-[20px] rounded-bl-md",
               !isFirstInGroup && !isLastInGroup && "rounded-[20px] rounded-l-md",
-              !isFirstInGroup && isLastInGroup && "rounded-[20px] rounded-tl-md rounded-bl-md imsg-tail-bot",
+              !isFirstInGroup && isLastInGroup && "rounded-[20px] rounded-l-md imsg-tail-bot",
             )}
           >
             {message.text ? <Markdown content={message.text} /> : <TypingIndicator />}
@@ -90,7 +90,7 @@ export function ChatBubble({ message, isFirstInGroup, isLastInGroup }: ChatBubbl
               type="button"
               onClick={() => void copyText()}
               title="Copy message"
-              className="mb-1 rounded-full p-1 text-[#a0a0aa] opacity-0 transition-opacity hover:bg-[#f0f0f3] hover:text-[#33333a] group-hover:opacity-100 cursor-pointer"
+              className="mb-1 rounded-full p-1 text-ink-subtle opacity-0 transition-opacity hover:bg-surface-soft hover:text-ink-body group-hover:opacity-100 pointer-coarse:opacity-100 cursor-pointer"
             >
               {copied ? <CheckIcon size={12} className="text-ok" /> : <CopyIcon size={12} />}
             </button>

@@ -36,17 +36,17 @@ export function PluginsPage({
       actions={<BotFilter value={profile} onChange={onChangeBot} />}
     >
       <div className="flex h-full flex-col">
-        <div className="flex shrink-0 gap-1 border-b border-line-soft bg-surface-muted px-6 py-2">
+        <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-line-soft bg-surface-muted px-6 py-2 max-lg:px-3">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
               className={clsx(
-                "rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer",
+                "shrink-0 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer",
                 tab === t.id
                   ? "bg-white text-ink shadow-xs border border-line-mid"
-                  : "text-[#6d6d78] hover:text-ink border border-transparent",
+                  : "text-ink-mid hover:text-ink border border-transparent",
               )}
             >
               {t.label}

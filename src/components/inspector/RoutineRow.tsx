@@ -43,7 +43,7 @@ export function RoutineRow({
       onClick={onEdit}
       onKeyDown={(e) => e.key === "Enter" && onEdit()}
       className={clsx(
-        "group flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#f0f0f3] cursor-pointer",
+        "group flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-[background-color,scale] duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:bg-surface-soft active:scale-98 active:bg-line cursor-pointer",
         busy && "opacity-60 pointer-events-none",
       )}
     >
@@ -51,7 +51,7 @@ export function RoutineRow({
         {job.enabled ? (
           <ClockIcon size={17} weight="regular" className="text-ok" />
         ) : (
-          <PauseCircleIcon size={17} weight="regular" className="text-[#92929c]" />
+          <PauseCircleIcon size={17} weight="regular" className="text-ink-faint" />
         )}
       </span>
 
@@ -59,26 +59,26 @@ export function RoutineRow({
         <p
           className={clsx(
             "truncate text-[13px] font-medium leading-[1.35]",
-            job.enabled ? "text-[#18181c]" : "text-[#6d6d78]",
+            job.enabled ? "text-ink" : "text-ink-mid",
           )}
         >
           {job.name || job.id}
         </p>
-        <p className="mt-0.5 truncate text-xs text-[#84848f]">
+        <p className="mt-0.5 truncate text-xs text-ink-faint">
           {extractCronLabel(job)}
         </p>
       </div>
 
       {/* Hover actions */}
       <div
-        className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100"
+        className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 pointer-coarse:opacity-100"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           title="Run now"
           onClick={() => void run(onTrigger)}
-          className="rounded-md p-1 text-[#686873] hover:bg-white hover:text-imsg-blue cursor-pointer"
+          className="tactile rounded-md p-1 text-ink-mid hover:bg-white hover:text-imsg-blue cursor-pointer"
         >
           <PlayIcon size={12} weight="fill" />
         </button>
@@ -86,7 +86,7 @@ export function RoutineRow({
           type="button"
           title={job.enabled ? "Pause routine" : "Resume routine"}
           onClick={() => void run(onToggle)}
-          className="rounded-md p-1 text-[#686873] hover:bg-white hover:text-ink cursor-pointer"
+          className="tactile rounded-md p-1 text-ink-mid hover:bg-white hover:text-ink cursor-pointer"
         >
           {job.enabled ? <PauseIcon size={12} /> : <ClockIcon size={12} />}
         </button>
@@ -94,7 +94,7 @@ export function RoutineRow({
           type="button"
           title="Delete routine"
           onClick={() => void run(onDelete)}
-          className="rounded-md p-1 text-ink-faint hover:bg-white hover:text-red-600 cursor-pointer"
+          className="tactile rounded-md p-1 text-ink-faint hover:bg-white hover:text-red-600 cursor-pointer"
         >
           <TrashIcon size={12} />
         </button>

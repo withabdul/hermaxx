@@ -45,7 +45,7 @@ export function SidebarAddMenu({
         aria-label="New"
         aria-expanded={open}
         className={clsx(
-          "flex h-7 w-7 items-center justify-center rounded-lg transition-colors cursor-pointer",
+          "flex size-7 items-center justify-center rounded-lg transition-colors cursor-pointer",
           open
             ? "bg-line text-ink"
             : "text-ink-dim hover:bg-line hover:text-ink",

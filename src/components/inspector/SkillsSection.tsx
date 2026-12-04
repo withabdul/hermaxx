@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowClockwiseIcon, ArrowSquareOutIcon, CaretDownIcon, SpinnerGapIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
+import { Collapse } from "@/components/ui/Collapse";
 import type { useBotSkills } from "@/hooks/useBotSkills";
 import { Switch } from "@/components/ui/Ui";
 import { LockedMark, ProvenanceBadge } from "@/components/modals/SkillBadges";
@@ -32,7 +33,7 @@ export function SkillsSection({ state, onManage }: { state: ReturnType<typeof us
           type="button"
           onClick={toggleOpen}
           aria-expanded={open}
-          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#64646f] transition-colors hover:text-ink cursor-pointer"
+          className="tactile inline-flex origin-left items-center gap-1 text-[12.5px] font-medium text-ink-mid hover:text-ink cursor-pointer"
         >
           Skills
           {loaded && (
@@ -40,7 +41,7 @@ export function SkillsSection({ state, onManage }: { state: ReturnType<typeof us
               {enabledCount}/{skills.length}
             </span>
           )}
-          <CaretDownIcon size={11} className={clsx("transition-transform duration-200", !open && "-rotate-90")} />
+          <CaretDownIcon size={11} className={clsx("transition-[rotate] duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)]", !open && "-rotate-90")} />
         </button>
         <div className="flex items-center gap-0.5">
           {open && (
@@ -50,7 +51,7 @@ export function SkillsSection({ state, onManage }: { state: ReturnType<typeof us
               disabled={loading}
               title="Reload skills"
               aria-label="Reload skills"
-              className="flex h-6 w-6 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-line-soft hover:text-ink disabled:pointer-events-none cursor-pointer"
+              className="tactile flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-line-soft hover:text-ink disabled:pointer-events-none cursor-pointer"
             >
               <ArrowClockwiseIcon size={13} className={loading ? "animate-spin" : undefined} />
             </button>
@@ -60,15 +61,15 @@ export function SkillsSection({ state, onManage }: { state: ReturnType<typeof us
             onClick={onManage}
             title="Manage skills and browse the Skills Hub"
             aria-label="Manage skills"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-line-soft hover:text-ink cursor-pointer"
+            className="tactile flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-line-soft hover:text-ink cursor-pointer"
           >
             <ArrowSquareOutIcon size={13} />
           </button>
         </div>
       </div>
 
-      {open && (
-        <div className="rounded-2xl border border-[#ececf0] bg-white">
+      <Collapse open={open}>
+        <div className="rounded-2xl border border-line-soft bg-white">
           <div className="max-h-72 overflow-y-auto p-1.5">
             {!loaded && !error ? (
               <div className="flex items-center gap-2 px-1.5 py-3 text-xs text-ink-faint">
@@ -96,7 +97,7 @@ export function SkillsSection({ state, onManage }: { state: ReturnType<typeof us
                       <span
                         className={clsx(
                           "truncate font-mono text-[11.5px]",
-                          s.enabled ? "text-[#2a2a32]" : "text-ink-faint line-through",
+                          s.enabled ? "text-ink-soft" : "text-ink-faint line-through",
                         )}
                       >
                         {s.name}
@@ -110,11 +111,11 @@ export function SkillsSection({ state, onManage }: { state: ReturnType<typeof us
               </ul>
             )}
           </div>
-          <p className="border-t border-[#f0f0f3] px-3 py-1.5 text-[10.5px] text-ink-faint">
+          <p className="border-t border-surface-soft px-3 py-1.5 text-[10.5px] text-ink-faint">
             This bot's skills · updates when skills change
           </p>
         </div>
-      )}
+      </Collapse>
     </div>
   );
 }

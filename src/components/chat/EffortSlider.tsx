@@ -70,7 +70,7 @@ export function EffortSlider({
             <span
               key={lvl.value}
               className={clsx(
-                "h-1.5 w-1.5 rounded-full transition-colors",
+                "size-1.5 rounded-full transition-colors",
                 idx <= draftIdx ? "bg-imsg-blue" : "bg-zinc-300",
               )}
             />
@@ -100,7 +100,7 @@ export function EffortSlider({
             draggingRef.current = false;
             setDraftIdx(effortToIndex(value));
           }}
-          className="effort-range absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent disabled:cursor-not-allowed"
+          className="effort-range absolute inset-0 size-full cursor-pointer appearance-none bg-transparent disabled:cursor-not-allowed"
         />
       </div>
 

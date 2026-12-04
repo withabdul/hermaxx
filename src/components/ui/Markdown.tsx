@@ -71,7 +71,7 @@ export function Markdown({
                   "rounded-md px-1.5 py-px font-mono text-xs",
                   inverted
                     ? "bg-white/20 text-white"
-                    : "bg-black/6 text-[#1c1c21]",
+                    : "bg-black/6 text-ink",
                 )}
               >
                 {children as ReactNode}

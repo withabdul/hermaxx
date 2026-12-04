@@ -84,7 +84,7 @@ export function RoutineModal({ open, job, targets, onClose, onSave }: RoutineMod
                 key={p.expr}
                 type="button"
                 onClick={() => setSchedule(p.expr)}
-                className="rounded-full border border-line-mid bg-surface-card px-2.5 py-0.5 text-[11px] text-ink-dim hover:bg-[#ececf0] cursor-pointer"
+                className="rounded-full border border-line-mid bg-surface-card px-2.5 py-0.5 text-[11px] text-ink-dim hover:bg-line-soft cursor-pointer"
               >
                 {p.label}
               </button>

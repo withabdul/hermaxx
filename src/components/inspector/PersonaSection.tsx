@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CaretDownIcon, PencilSimpleIcon, SpinnerGapIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
+import { Collapse } from "@/components/ui/Collapse";
 import { useBotSoul } from "@/hooks/useBotSoul";
 import { Markdown } from "@/components/ui/Markdown";
 
@@ -39,24 +40,24 @@ export function PersonaSection({
           type="button"
           onClick={toggleOpen}
           aria-expanded={open}
-          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#64646f] transition-colors hover:text-ink cursor-pointer"
+          className="tactile inline-flex origin-left items-center gap-1 text-[12.5px] font-medium text-ink-mid hover:text-ink cursor-pointer"
         >
           Persona
-          <CaretDownIcon size={11} className={clsx("transition-transform duration-200", !open && "-rotate-90")} />
+          <CaretDownIcon size={11} className={clsx("transition-[rotate] duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)]", !open && "-rotate-90")} />
         </button>
         <button
           type="button"
           onClick={onEdit}
           title="Edit SOUL.md"
           aria-label="Edit persona"
-          className="flex h-6 w-6 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-line-soft hover:text-ink cursor-pointer"
+          className="tactile flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-line-soft hover:text-ink cursor-pointer"
         >
           <PencilSimpleIcon size={13} />
         </button>
       </div>
 
-      {open &&
-        (loading && !text ? (
+      <Collapse open={open}>
+        {loading && !text ? (
           <div className="flex items-center gap-2 px-2.5 py-3 text-xs text-ink-faint">
             <SpinnerGapIcon size={13} className="animate-spin" /> Loading…
           </div>
@@ -64,12 +65,12 @@ export function PersonaSection({
           <button
             type="button"
             onClick={onEdit}
-            className="w-full rounded-xl border border-dashed border-line-strong px-3 py-4 text-center text-xs text-[#84848f] transition-colors hover:border-[#bdbdc7] hover:bg-white hover:text-[#33333a] cursor-pointer"
+            className="tactile w-full rounded-xl border border-dashed border-line-strong px-3 py-4 text-center text-xs text-ink-faint hover:border-line-heavy hover:bg-white hover:text-ink-body cursor-pointer"
           >
             {exists ? "SOUL.md is empty" : "No persona yet"} — click to write one
           </button>
         ) : (
-          <div className="rounded-2xl border border-[#ececf0] bg-white px-3.5 py-3">
+          <div className="rounded-2xl border border-line-soft bg-white px-3.5 py-3">
             <div className={clsx("relative", !full && long && "max-h-40 overflow-hidden")}>
               <Markdown content={text} className="persona-md" />
               {!full && long && (
@@ -86,7 +87,8 @@ export function PersonaSection({
               </button>
             )}
           </div>
-        ))}
+        )}
+      </Collapse>
     </div>
   );
 }

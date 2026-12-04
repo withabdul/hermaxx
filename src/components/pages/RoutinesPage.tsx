@@ -55,7 +55,7 @@ export function RoutinesPage({
             onClick={() => void routines.reload()}
             title="Refresh"
             aria-label="Refresh"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer"
+            className="flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer"
           >
             <ArrowClockwiseIcon size={15} className={routines.loading ? "animate-spin" : undefined} />
           </button>
@@ -63,7 +63,7 @@ export function RoutinesPage({
             type="button"
             disabled={!newRoutineBot}
             onClick={() => newRoutineBot && void openModal(newRoutineBot, null)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-medium text-white transition-colors hover:bg-[#2a2a30] cursor-pointer disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-medium text-white transition-colors hover:bg-ink-soft cursor-pointer disabled:opacity-50"
           >
             <PlusIcon size={13} />
             New routine
@@ -72,7 +72,7 @@ export function RoutinesPage({
       }
     >
       <div className="h-full overflow-y-auto">
-        <div className="mx-auto max-w-3xl space-y-6 px-6 py-6">
+        <div className="mx-auto max-w-3xl space-y-6 p-6">
           {routines.loading && total === 0 ? (
             <div className="flex items-center justify-center gap-2 py-16 text-xs text-ink-faint">
               <SpinnerGapIcon size={14} className="animate-spin" />
@@ -94,12 +94,12 @@ export function RoutinesPage({
                   <button
                     type="button"
                     onClick={() => void openModal(bot.name, null)}
-                    className="w-full rounded-xl border border-dashed border-line-strong px-3 py-4 text-center text-xs text-[#84848f] transition-colors hover:border-[#bdbdc7] hover:bg-surface-muted hover:text-[#33333a] cursor-pointer"
+                    className="w-full rounded-xl border border-dashed border-line-strong px-3 py-4 text-center text-xs text-ink-faint transition-colors hover:border-line-heavy hover:bg-surface-muted hover:text-ink-body cursor-pointer"
                   >
                     No routines yet — click to schedule
                   </button>
                 ) : (
-                  <div className="space-y-0.5 rounded-2xl border border-[#ececf0] p-1.5">
+                  <div className="space-y-0.5 rounded-2xl border border-line-soft p-1.5">
                     {items.map((r) => (
                       <RoutineRow
                         key={r.job.id}

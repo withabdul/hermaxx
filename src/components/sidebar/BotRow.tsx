@@ -5,6 +5,7 @@ import type { BotProfile } from "@/hermes/types";
 import { formatBotName, formatRosterTime, getLatestBotSession, sanitizePreview } from "@/lib/format";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
 import { useAvatarTrick } from "@/hooks/useAvatarTrick";
+import { useLongPress } from "@/hooks/useLongPress";
 import { menuPoint } from "./PinnedBots";
 
 interface BotRowProps {
@@ -46,19 +47,17 @@ export function BotRow({
   const timeLabel = formatRosterTime(session?.last_active);
 
   const trick = useAvatarTrick(liveState);
+  const longPress = useLongPress(onContextMenu, (e) => onContextMenu(menuPoint(e)));
 
   return (
     <button
       type="button"
       onClick={onSelect}
       {...trick.handlers}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onContextMenu(menuPoint(e));
-      }}
+      {...longPress}
       className={clsx(
-        "group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 cursor-pointer",
-        selected ? "bg-[#e5e5ea]" : highlighted ? "bg-line-soft" : "hover:bg-line-soft",
+        "group flex w-full items-center gap-3 rounded-xl [-webkit-touch-callout:none] px-2.5 py-2 text-left transition-colors duration-150 cursor-pointer",
+        selected ? "bg-line-mid" : highlighted ? "bg-line-soft" : "hover:bg-line-soft",
       )}
     >
       {/* key restarts the CSS trick on every new hover */}
@@ -80,7 +79,7 @@ export function BotRow({
             <span
               className={clsx(
                 "shrink-0 text-[11px] tabular",
-                selected ? "text-[#63636d]" : "text-[#92929c]",
+                selected ? "text-ink-mid" : "text-ink-faint",
               )}
             >
               {timeLabel}
@@ -95,14 +94,14 @@ export function BotRow({
               liveState !== "idle" && liveState !== "done"
                 ? "font-medium text-imsg-blue"
                 : selected
-                  ? "text-[#54545e]"
+                  ? "text-ink-dim"
                   : "text-ink-muted",
             )}
           >
             {preview}
           </p>
           {unread ? (
-            <span className="h-2 w-2 shrink-0 rounded-full bg-imsg-blue" />
+            <span className="size-2 shrink-0 rounded-full bg-imsg-blue" />
           ) : selected ? (
             <span
               role="button"
@@ -112,7 +111,7 @@ export function BotRow({
                 e.stopPropagation();
                 onToggleExpand();
               }}
-              className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-black/6 hover:text-ink"
+              className="flex size-4 max-lg:size-8 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-black/6 hover:text-ink max-lg:-my-2 max-lg:-mr-1.5 max-lg:rounded-full"
             >
               <CaretRightIcon
                 size={11}

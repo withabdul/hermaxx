@@ -280,7 +280,7 @@ export function ModelPickerPopover({
         title={`${active.provider ? `${active.provider}/` : ""}${label} · effort: ${effortMeta(effort).label}`}
         className={clsx(
           isChip
-            ? "inline-flex max-w-full items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-[11px] text-[#3a3a44] transition-colors disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+            ? "inline-flex max-w-full items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-[11px] text-ink-body transition-colors disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
             : "inline-flex h-8 max-w-56 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 cursor-pointer",
           isChip
             ? open ? "bg-line" : "bg-surface-subtle hover:bg-line"
@@ -356,7 +356,7 @@ export function ModelPickerPopover({
           )}
 
           {confirm && (
-            <div className="border-b border-[#f0dfc0] bg-[#fffaf2] px-3 py-2 text-[11.5px] text-amber-800">
+            <div className="border-b border-warn-line bg-warn-bg px-3 py-2 text-[11.5px] text-amber-800">
               <p>{confirm.msg}</p>
               <div className="mt-1.5 flex justify-end gap-1.5">
                 <Button size="xs" variant="ghost" onClick={() => setConfirm(null)}>
