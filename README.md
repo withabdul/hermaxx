@@ -18,13 +18,13 @@ Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients l
   - **Mentions**: type `@` in a bot chat to pick another bot (Hermes handles, `@hermes` for the default bot). The bot you chat with reads the mention and can pass the message on with `message_agent`.
   - **Bot-to-bot messages**: when a bot uses the `message_agent` tool, the chat shows a card with the target bots, the message, and the delivery status. Tap a target to open that bot's chat.
 - **Group Chats** — Hermes hosted rooms (`groups.*` RPC). Create a group from 2 or more bots, then chat with all of them in one thread.
-  - **Threads**: like Hermes Desktop, each message in the group starts a new thread. The group shows each thread's first message with a reply count, who replied, and who is typing. Open a thread to read it and reply in it: a side panel on desktop, a full screen on mobile.
+  - **Threads**: like Hermes Desktop, each message sent from the group's thread list starts a new thread and opens it immediately. On desktop, the group opens in a resizable master-detail split (filterable and sortable thread list on the left, wide active thread on the right, auto-opening the latest thread). On mobile, tapping a thread card opens it full screen.
   - **Mentions**: type `@` to pick a bot, or `@everyone` for all. Replying to a bot message inside a thread mentions that bot.
   - **Routing**: choose who answers a message without a mention: everyone, a lead bot, or auto (a quick model call picks).
   - **Live**: updates on the gateway's `groups.changed` event, with a polling backstop. Shows which bots are working, routing notes, and a Continue button when a bot discussion hits its round limit.
   - **Control**: stop all work, retry a failed task, and approve or deny a member's command.
   - **Files**: attach files to a message and download files from the room.
-  - **Settings** (in the inspector): rename, purpose, shared notes (4 KB max), routing, and disband.
+  - **Settings** (separate modal): rename, purpose, shared notes (4 KB max), routing, and disband without closing the active thread.
 - **Mobile layout** — below 1024 px: a floating glass tab bar (Chats, Library, Skills, Routines, System); an iMessage-style chat list that opens each chat full screen (back button and the system back gesture return to the list); the inspector opens as a bottom sheet. Safe-area insets are respected.
 - **Bot settings** — avatar, persona editor (`Ctrl/⌘+S`), and raw `config.yaml` editor.
 - **Library** — browse, preview, and download the files that bots create in their workspaces.
