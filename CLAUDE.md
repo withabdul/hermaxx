@@ -81,8 +81,9 @@ Desktop and mobile have separate shells. Logic is shared:
 
 - `src/hooks/useWorkspace.ts` holds all app state (view, session selection, chat, routines, modal state) and returns one `Workspace` object. Shells get it as the `ws` prop.
 - `src/App.tsx` calls `useWorkspace()`, picks `DesktopShell` or `MobileShell` with `useIsMobile()` (both lazy-loaded), and renders the shared modals and toasts.
-- `components/desktop/`: `DesktopShell` (`NavRail` | `DesktopSidebar` | chat | `InspectorPanel`), with desktop-only state (rail expanded, panel open).
-- `components/mobile/`: `MobileShell` (`MobileTabBar`, list→chat master-detail with `history` back support, `InspectorSheet`), with mobile-only state.
+- `components/desktop/`: `DesktopShell` (`NavRail` | `DesktopSidebar` | chat | `InspectorPanel`), with desktop-only state (rail expanded, panel open). `DesktopComposer` is one row with the `ModelPickerPopover`.
+- `components/mobile/`: `MobileShell` (`MobileTabBar`, list→chat master-detail with `history` back support, `InspectorSheet`), with mobile-only state. `MobileComposer` puts the text on its own row and opens `ModelPickerSheet`. Use `BottomSheet` for new mobile sheets.
+- Each shell passes its composer to `ChatPane` through the `Composer` prop. Composer logic is in `useComposer`, and the shared parts are in `chat/ComposerParts.tsx`. The model picker content (`ModelPickerPanel`, with `useModelOptions` and `useReasoningEffort`) is shared by the popover and the sheet.
 - Shared parts in the area folders (`chat`, `sidebar`, `inspector`, `modals`, `pages`, `ui`, `avatar`, `system`): for example `BotRoster`, `InspectorBody`, `WorkspaceChat`, `WorkspacePages`. Shared primitives are in `components/ui/`. Gesture hooks are in `src/gestures/`.
 - Rule: put structural or behavior differences (layout, navigation, gestures) in the shell folders, not as `isMobile` branches in shared components. Small CSS tweaks (`max-lg:` padding, safe-area) in shared components are fine. Shared components must not import from `desktop/` or `mobile/`.
 

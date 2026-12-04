@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ComponentType } from "react";
 import { LockSimpleIcon, SpinnerGapIcon } from "@phosphor-icons/react";
 import { useHermes } from "@/context/HermesContext";
 import type { BotLiveState, ChatMessage, ServerRequestFrame } from "@/hermes/rpcTypes";
@@ -8,7 +8,7 @@ import { BotAvatar } from "@/components/avatar/BotAvatar";
 import { Button } from "@/components/ui/Ui";
 import { ApprovalCard } from "./ApprovalCard";
 import { ChatBubble } from "./ChatBubble";
-import { ChatComposer } from "./ChatComposer";
+import type { ComposerProps } from "./ComposerParts";
 import { ChatHeader } from "./ChatHeader";
 
 interface ChatPaneProps {
@@ -31,6 +31,7 @@ interface ChatPaneProps {
   contextUsage?: ContextUsage | null;
   onStartFresh?: () => void;
   onBack?: () => void;
+  Composer: ComponentType<ComposerProps>;
 }
 
 const GAP_SEPARATOR_MS = 10 * 60 * 1000;
@@ -53,6 +54,7 @@ export function ChatPane({
   contextUsage,
   onStartFresh,
   onBack,
+  Composer,
 }: ChatPaneProps) {
   const { activeBot, authNeeded, config, resolveServerRequest, rejectServerRequest } =
     useHermes();
@@ -184,7 +186,7 @@ export function ChatPane({
               onReject={() => rejectServerRequest(req.id)}
             />
           ))}
-          <ChatComposer
+          <Composer
             profile={activeBot?.name}
             botLabel={botLabel}
             currentModel={sessionModel?.model ?? activeBot?.model}

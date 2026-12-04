@@ -8,11 +8,12 @@ interface ModelListProps {
   active: { provider: string; model: string };
   busyKey: string | null;
   onPick: (provider: string, model: string) => void;
+  className?: string;
 }
 
-export function ModelList({ loading, rows, active, busyKey, onPick }: ModelListProps) {
+export function ModelList({ loading, rows, active, busyKey, onPick, className }: ModelListProps) {
   return (
-    <div className="max-h-68 overflow-y-auto p-1.5">
+    <div className={clsx("overflow-y-auto p-1.5", className ?? "max-h-68")}>
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-10 text-xs text-ink-faint">
           <SpinnerGapIcon size={14} className="animate-spin text-imsg-blue" />

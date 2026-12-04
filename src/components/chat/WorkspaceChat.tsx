@@ -1,4 +1,6 @@
+import type { ComponentType } from "react";
 import type { Workspace } from "@/hooks/useWorkspace";
+import type { ComposerProps } from "./ComposerParts";
 import { ChatPane } from "./ChatPane";
 
 interface WorkspaceChatProps {
@@ -6,9 +8,10 @@ interface WorkspaceChatProps {
   inspectorOpen: boolean;
   onToggleInspector: () => void;
   onBack?: () => void;
+  Composer: ComponentType<ComposerProps>;
 }
 
-export function WorkspaceChat({ ws, inspectorOpen, onToggleInspector, onBack }: WorkspaceChatProps) {
+export function WorkspaceChat({ ws, inspectorOpen, onToggleInspector, onBack, Composer }: WorkspaceChatProps) {
   const { chat } = ws;
   return (
     <ChatPane
@@ -20,6 +23,7 @@ export function WorkspaceChat({ ws, inspectorOpen, onToggleInspector, onBack }: 
       inspectorOpen={inspectorOpen}
       onToggleInspector={onToggleInspector}
       onBack={onBack}
+      Composer={Composer}
       onSend={(text) => void chat.sendMessage(text)}
       onStop={() => void chat.interrupt()}
       sessionModel={chat.sessionModel}

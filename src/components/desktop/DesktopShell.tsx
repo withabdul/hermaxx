@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Workspace } from "@/hooks/useWorkspace";
 import { WorkspaceChat } from "@/components/chat/WorkspaceChat";
 import { WorkspacePages } from "@/components/pages/WorkspacePages";
+import { DesktopComposer } from "./DesktopComposer";
 import { DesktopSidebar } from "./DesktopSidebar";
 import { InspectorPanel } from "./InspectorPanel";
 import { NavRail } from "./NavRail";
@@ -35,6 +36,7 @@ export default function DesktopShell({ ws }: { ws: Workspace }) {
             ws={ws}
             inspectorOpen={inspectorOpen}
             onToggleInspector={() => setInspectorOpen((v) => !v)}
+            Composer={DesktopComposer}
           />
           <InspectorPanel ws={ws} open={inspectorOpen} onClose={() => setInspectorOpen(false)} />
         </>

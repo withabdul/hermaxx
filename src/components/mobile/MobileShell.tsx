@@ -5,6 +5,7 @@ import { WorkspaceChat } from "@/components/chat/WorkspaceChat";
 import { WorkspacePages } from "@/components/pages/WorkspacePages";
 import { InspectorSheet } from "./InspectorSheet";
 import { MobileChatList } from "./MobileChatList";
+import { MobileComposer } from "./MobileComposer";
 import { MobileTabBar } from "./MobileTabBar";
 
 export default function MobileShell({ ws }: { ws: Workspace }) {
@@ -59,6 +60,7 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
               inspectorOpen={sheetOpen}
               onToggleInspector={() => setSheetOpen((v) => !v)}
               onBack={closeChat}
+              Composer={MobileComposer}
             />
           ) : (
             <MobileChatList ws={shellWs} onOpenChat={openChat} />
