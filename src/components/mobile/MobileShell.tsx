@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Workspace } from "@/hooks/useWorkspace";
 import type { AppView } from "@/lib/views";
 import { WorkspaceChat } from "@/components/chat/WorkspaceChat";
@@ -38,10 +38,24 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
     if (!history.state?.hermaxxChat) history.pushState({ hermaxxChat: true }, "");
   };
   const groupId = ws.groupId;
+  const prevGroupId = useRef<string | null>(groupId);
+  const chatOpenRef = useRef(chatOpen);
+  chatOpenRef.current = chatOpen;
+
   useEffect(() => {
-    if (!groupId) return;
-    setChatOpen(true);
-    if (!history.state?.hermaxxChat) history.pushState({ hermaxxChat: true }, "");
+    const prev = prevGroupId.current;
+    prevGroupId.current = groupId;
+    if (groupId) {
+      setChatOpen(true);
+      if (!history.state?.hermaxxChat) history.pushState({ hermaxxChat: true }, "");
+      return;
+    }
+    if (prev && chatOpenRef.current) {
+      setChatOpen(false);
+      setSheetOpen(false);
+      if (history.state?.hermaxxThread) history.go(-2);
+      else if (history.state?.hermaxxChat) history.back();
+    }
   }, [groupId]);
 
   const closeChat = () => {
@@ -82,8 +96,11 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
           {chatOpen ? (
             <WorkspaceChat
               ws={shellWs}
-              inspectorOpen={sheetOpen}
-              onToggleInspector={() => setSheetOpen((v) => !v)}
+              inspectorOpen={ws.groupId ? ws.groupInspectorOpen : sheetOpen}
+              onToggleInspector={() => {
+                if (ws.groupId) ws.openGroupInspector();
+                else setSheetOpen((v) => !v);
+              }}
               onBack={closeChat}
               Composer={MobileComposer}
               GroupComposer={MobileGroupComposer}
@@ -93,7 +110,7 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
             <MobileChatList ws={shellWs} onOpenChat={openChat} />
           )}
           {threadId && <MobileThreadScreen ws={shellWs} threadId={threadId} onBack={closeThreadScreen} />}
-          <InspectorSheet ws={shellWs} open={sheetOpen} onClose={() => setSheetOpen(false)} />
+          {!ws.groupId && <InspectorSheet ws={shellWs} open={sheetOpen} onClose={() => setSheetOpen(false)} />}
         </>
       )}
     </>
