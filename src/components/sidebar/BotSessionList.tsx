@@ -35,7 +35,7 @@ export function BotSessionList({
         <p className="px-2 py-1 text-[11.5px] text-ink-faint">No sessions yet</p>
       ) : (
         <div className="max-h-52 space-y-0.5 overflow-y-auto pr-0.5">
-          {sessions.map((s) => {
+          {sessions.map((s, i) => {
             const isCanon = s.id === canonicalId || s.title === "Bot Chat";
             const active = s.id === activeSessionId;
             const label = isCanon
@@ -48,8 +48,10 @@ export function BotSessionList({
                 key={s.id}
                 type="button"
                 onClick={() => onSelect(s.id)}
+                // Stagger only the first rows; the rest are below the fold.
+                style={{ animationDelay: `${Math.min(i, 7) * 30}ms` }}
                 className={clsx(
-                  "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors cursor-pointer",
+                  "row-in flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-[background-color,color,box-shadow,scale] duration-150 active:scale-[0.98] cursor-pointer",
                   active
                     ? "bg-white font-medium text-ink shadow-2xs ring-1 ring-line"
                     : "text-ink-dim hover:bg-line-soft hover:text-ink",
@@ -57,9 +59,9 @@ export function BotSessionList({
               >
                 <span
                   className={clsx(
-                    "h-1.5 w-1.5 shrink-0 rounded-full",
+                    "h-1.5 w-1.5 shrink-0 rounded-full transition-[background-color,scale] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
                     active
-                      ? "bg-imsg-blue"
+                      ? "scale-133 bg-imsg-blue"
                       : s.is_active
                         ? "bg-ok"
                         : "bg-zinc-300",
@@ -88,9 +90,13 @@ export function BotSessionList({
       <button
         type="button"
         onClick={onNewSession}
-        className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1 text-left text-[11.5px] font-medium text-ink-muted transition-colors hover:bg-line-soft hover:text-ink cursor-pointer"
+        style={{ animationDelay: `${Math.min(sessions.length, 8) * 30}ms` }}
+        className="row-in group flex w-full items-center gap-1.5 rounded-lg px-2 py-1 text-left text-[11.5px] font-medium text-ink-muted transition-[background-color,color,scale] duration-150 hover:bg-line-soft hover:text-ink active:scale-[0.98] cursor-pointer"
       >
-        <PlusIcon size={12} />
+        <PlusIcon
+          size={12}
+          className="transition-[rotate] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-90"
+        />
         <span>New session</span>
       </button>
     </div>

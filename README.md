@@ -9,10 +9,11 @@ Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients l
 ## Features
 
 - **Chats** — three columns: bot sidebar, chat pane, and bot inspector.
-  - **Sidebar**: bot roster (default bot first, then most recently active), sessions per bot, new session, new bot.
+  - **Sidebar**: bot roster (default bot first, then most recently active), sessions per bot, new session, new bot. Right-click a bot to pin it: pinned bots show as a grid of large avatars at the top (up to 9, saved in the browser), with typing, approval, and unread badges.
   - **Chat**: JSON-RPC 2.0 WebSocket client for `/api/ws`. It streams tokens (`message.delta` with offset dedup), shows collapsible reasoning, and shows tool calls with inline diffs. You can steer a running turn (`session.steer`) and stop it (`session.interrupt`).
   - **Interactive requests**: the server can ask for `approval`, `clarify`, `sudo`, `secret`, and vault prompts. hermaxx shows these as inline cards.
   - **Composer**: per-chat model picker, reasoning effort slider, and a context meter (how full the context window is) with a "start fresh" action (`Ctrl/⌘+Shift+K`).
+  - **Header**: click the bot notch to show or hide the inspector.
   - **Inspector**: bot info, persona (`SOUL.md`) preview, read-only memory (`MEMORY.md` / `USER.md`), and the bot's routines.
 - **Bot settings** — avatar, persona editor (`Ctrl/⌘+S`), model assignment, and raw `config.yaml` editor.
 - **Library** — browse, preview, and download the files that bots create in their workspaces.

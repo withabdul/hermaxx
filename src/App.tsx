@@ -113,7 +113,6 @@ function BotWorkspace() {
           setDraftNewSession(true);
         }}
         onNewBot={() => setNewBotOpen(true)}
-        onOpenBotSettings={() => openBotSettings()}
       />
 
       <ChatPane

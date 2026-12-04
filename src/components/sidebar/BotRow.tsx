@@ -1,27 +1,11 @@
-import { useState } from "react";
-import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, PushPinIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
 import type { BotLiveState } from "@/hermes/rpcTypes";
 import type { BotProfile } from "@/hermes/types";
 import { formatBotName, formatRosterTime, getLatestBotSession, sanitizePreview } from "@/lib/format";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
-
-type Trick = "look" | "smile" | "hop" | "wiggle" | "tilt";
-
-const TRICKS: Trick[] = ["look", "smile", "hop", "wiggle", "tilt"];
-
-/** CSS tricks; "look" and "smile" are driven through the avatar's own props instead. */
-const CSS_TRICKS: Partial<Record<Trick, string>> = {
-  hop: "avatar-hop",
-  wiggle: "avatar-wiggle",
-  tilt: "avatar-tilt",
-};
-
-/** A random trick, never the same one twice in a row. */
-function pickTrick(last: Trick | null): Trick {
-  const pool = TRICKS.filter((t) => t !== last);
-  return pool[Math.floor(Math.random() * pool.length)];
-}
+import { useAvatarTrick } from "@/hooks/useAvatarTrick";
+import { menuPoint } from "./PinnedBots";
 
 interface BotRowProps {
   bot: BotProfile;
@@ -31,7 +15,11 @@ interface BotRowProps {
   liveState: BotLiveState;
   onSelect: () => void;
   onToggleExpand: () => void;
-  onContextSettings: () => void;
+  onContextMenu: (point: { x: number; y: number }) => void;
+  /** Its context menu is open: keep the row highlighted. */
+  highlighted?: boolean;
+  /** Shown only in search results, where pinned bots appear as rows. */
+  pinned?: boolean;
 }
 
 export function BotRow({
@@ -42,7 +30,9 @@ export function BotRow({
   liveState,
   onSelect,
   onToggleExpand,
-  onContextSettings,
+  onContextMenu,
+  highlighted,
+  pinned,
 }: BotRowProps) {
   const session = getLatestBotSession(bot);
   const preview =
@@ -55,52 +45,36 @@ export function BotRow({
           : sanitizePreview(session?.preview) || bot.description || "No messages yet";
   const timeLabel = formatRosterTime(session?.last_active);
 
-  // Hover play: only while idle, so real status (thinking, waiting, …) is never masked.
-  const [hovered, setHovered] = useState(false);
-  const [trick, setTrick] = useState<{ kind: Trick | null; n: number }>({ kind: null, n: 0 });
-  const playful = hovered && liveState === "idle";
-
-  const onEnter = () => {
-    setHovered(true);
-    setTrick((t) => ({ kind: pickTrick(t.kind), n: t.n + 1 }));
-  };
+  const trick = useAvatarTrick(liveState);
 
   return (
     <button
       type="button"
       onClick={onSelect}
-      onMouseEnter={onEnter}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={onEnter}
-      onBlur={() => setHovered(false)}
+      {...trick.handlers}
       onContextMenu={(e) => {
         e.preventDefault();
-        onSelect();
-        onContextSettings();
+        onContextMenu(menuPoint(e));
       }}
       className={clsx(
         "group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 cursor-pointer",
-        selected ? "bg-[#e5e5ea]" : "hover:bg-line-soft",
+        selected ? "bg-[#e5e5ea]" : highlighted ? "bg-line-soft" : "hover:bg-line-soft",
       )}
     >
       {/* key restarts the CSS trick on every new hover */}
-      <span key={trick.n} className={clsx("shrink-0", trick.kind && CSS_TRICKS[trick.kind])}>
-        <BotAvatar
-          botName={bot.name}
-          size={38}
-          state={liveState}
-          // Live renderer on hover: the library's own blink, sway and glance run.
-          still={liveState === "idle" && !playful}
-          followPointer={playful && trick.kind === "look"}
-          mood={playful && trick.kind === "smile" ? "happy" : "neutral"}
-          depth={4}
-        />
+      <span key={trick.wrapperKey} className={clsx("shrink-0", trick.wrapperClass)}>
+        <BotAvatar botName={bot.name} size={38} state={liveState} {...trick.avatarProps} depth={4} />
       </span>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-[13.5px] font-semibold tracking-[-0.01em] text-ink">
-            {formatBotName(bot)}
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-[13.5px] font-semibold tracking-[-0.01em] text-ink">
+              {formatBotName(bot)}
+            </span>
+            {pinned && (
+              <PushPinIcon size={11} weight="fill" className="shrink-0 text-ink-faint" aria-label="Pinned" />
+            )}
           </span>
           {timeLabel && (
             <span
@@ -140,7 +114,14 @@ export function BotRow({
               }}
               className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-black/6 hover:text-ink"
             >
-              {expanded ? <CaretDownIcon size={11} weight="bold" /> : <CaretRightIcon size={11} weight="bold" />}
+              <CaretRightIcon
+                size={11}
+                weight="bold"
+                className={clsx(
+                  "transition-[rotate] duration-250 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+                  expanded && "rotate-90",
+                )}
+              />
             </span>
           ) : null}
         </div>

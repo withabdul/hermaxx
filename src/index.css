@@ -156,6 +156,35 @@ body,
   .avatar-hop, .avatar-wiggle, .avatar-tilt { animation: none; }
 }
 
+/* Context menu (ui/ContextMenu). transform-origin is set inline to the cursor corner. */
+@keyframes ctxIn {
+  from { opacity: 0; transform: scale(0.9); filter: blur(2px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes ctxOut {
+  to { opacity: 0; transform: scale(0.95); filter: blur(1px); }
+}
+@keyframes ctxItemIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ctx-in { animation: ctxIn 240ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.ctx-out { animation: ctxOut 120ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
+.ctx-item { animation: ctxItemIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Session rows under a bot (BotSessionList): short stagger, delay set inline. */
+@keyframes rowSlideIn {
+  from { opacity: 0; transform: translateX(-4px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.row-in { animation: rowSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ctx-in, .ctx-item, .row-in { animation: none; }
+  .ctx-out { animation-duration: 1ms; }
+}
+
 /* Clean prose inside light assistant bubbles & SKILL.md preview */
 .bubble-md {
   font-size: 13.75px;
