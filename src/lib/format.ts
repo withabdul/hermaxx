@@ -48,6 +48,18 @@ export function formatRosterTime(input: number | string | null | undefined): str
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
+export function formatRelativeTime(input: number | string | null | undefined): string {
+  const ms = toMs(input);
+  if (!ms) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+  if (diffSec < 45) return "just now";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} min ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 6) return `${diffHr}h ago`;
+  return formatRosterTime(ms);
+}
+
 export function formatChatSeparator(ts: number): string {
   const d = new Date(ts < 1e12 ? ts * 1000 : ts);
   const now = new Date();
