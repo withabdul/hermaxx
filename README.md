@@ -62,3 +62,7 @@ bun x tsc --noEmit -p tsconfig.app.json
 | `HERMES_BASIC_USER` / `HERMES_BASIC_PASS` | Optional. Only when Nginx/Caddy HTTP Basic Auth wraps the VPS |
 | `PORT` | Port of the Bun proxy (default `4173`) |
 | `HERMAXX_ALLOW_DYNAMIC_TARGET` | Lets the Connection modal override the target URL (loopback only) |
+
+## License
+
+[MIT](LICENSE)
