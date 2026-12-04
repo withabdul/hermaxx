@@ -3,6 +3,7 @@ import { formatBotName } from "@/lib/format";
 import { AccountAvatar } from "@/components/avatar/AccountAvatar";
 import { BotRoster } from "@/components/sidebar/BotRoster";
 import { SidebarAddMenu } from "@/components/sidebar/SidebarAddMenu";
+import { GroupList } from "@/components/groups/GroupList";
 import { TAB_BAR_SPACE } from "./MobileTabBar";
 
 interface MobileChatListProps {
@@ -31,13 +32,28 @@ export function MobileChatList({ ws, onOpenChat }: MobileChatListProps) {
               onOpenChat();
             }}
             onNewBot={ws.openNewBot}
+            onNewGroup={ws.groups.supported ? ws.openNewGroup : undefined}
           />
         </div>
         <h1 className="pb-2 text-3xl/tight font-bold tracking-[-0.03em] text-ink">Chats</h1>
       </div>
       <BotRoster
         activeAvatarState={ws.chat.avatarState}
-        activeSessionId={ws.activeSessionId}
+        activeSessionId={ws.groupId ? null : ws.activeSessionId}
+        header={
+          ws.groups.supported && (
+            <GroupList
+              rooms={ws.groups.rooms}
+              activeId={null}
+              workingId={ws.groupRoom.driver?.working ? ws.groupId : null}
+              onOpen={(id) => {
+                ws.openGroup(id);
+                onOpenChat();
+              }}
+              onNew={ws.openNewGroup}
+            />
+          )
+        }
         sessions={ws.botSessions.sessions}
         loadingSessions={ws.botSessions.loading}
         onSelectSession={(sid) => {

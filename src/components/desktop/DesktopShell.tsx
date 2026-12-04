@@ -3,6 +3,7 @@ import type { Workspace } from "@/hooks/useWorkspace";
 import { WorkspaceChat } from "@/components/chat/WorkspaceChat";
 import { WorkspacePages } from "@/components/pages/WorkspacePages";
 import { DesktopComposer } from "./DesktopComposer";
+import { DesktopGroupComposer } from "./DesktopGroupComposer";
 import { DesktopSidebar } from "./DesktopSidebar";
 import { InspectorPanel } from "./InspectorPanel";
 import { NavRail } from "./NavRail";
@@ -37,6 +38,7 @@ export default function DesktopShell({ ws }: { ws: Workspace }) {
             inspectorOpen={inspectorOpen}
             onToggleInspector={() => setInspectorOpen((v) => !v)}
             Composer={DesktopComposer}
+            GroupComposer={DesktopGroupComposer}
           />
           <InspectorPanel ws={ws} open={inspectorOpen} onClose={() => setInspectorOpen(false)} />
         </>

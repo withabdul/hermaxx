@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   CaretRightIcon,
   MagnifyingGlassIcon,
@@ -26,6 +26,9 @@ interface BotRosterProps {
   onSelectSession: (sessionId: string) => void;
   onNewSession: () => void;
   onOpenBot?: () => void;
+  onPickBot?: () => void;
+  header?: ReactNode;
+  hideSelection?: boolean;
   searchClassName?: string;
   inputClassName?: string;
   listClassName?: string;
@@ -39,6 +42,9 @@ export function BotRoster({
   onSelectSession,
   onNewSession,
   onOpenBot,
+  onPickBot,
+  header,
+  hideSelection,
   searchClassName,
   inputClassName,
   listClassName,
@@ -98,6 +104,7 @@ export function BotRoster({
     bot.canonical_session?.resolved_id || bot.canonical_session?.id;
 
   const toggleOrSelect = (bot: BotProfile) => {
+    onPickBot?.();
     if (bot.name !== activeBotName) {
       selectBot(bot.name);
       setExpandedBot(bot.name);
@@ -153,6 +160,7 @@ export function BotRoster({
 
       {/* Bot roster */}
       <div className={clsx("min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2", listClassName)}>
+        {!searching && header}
         {showPins && (
           <div className="mb-1">
             <PinnedBots
@@ -215,7 +223,7 @@ export function BotRoster({
           </div>
         ) : (
           listBots.map((bot) => {
-            const isSelected = bot.name === activeBotName;
+            const isSelected = !hideSelection && bot.name === activeBotName;
             const isExpanded = isSelected && expandedBot === bot.name;
             return (
               <div key={bot.name} className={clsx(!searching && pinned.length > 0 && "animate-msg")}>

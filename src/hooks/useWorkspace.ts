@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useHermes } from "@/context/HermesContext";
 import type { CronJob } from "@/hermes/types";
 import type { BotSettingsTab } from "@/components/modals/BotSettingsModal";
@@ -7,6 +7,8 @@ import { loadView, saveView, type AppView } from "@/lib/views";
 import { useBotChat } from "./useBotChat";
 import { useBotRoutines } from "./useBotRoutines";
 import { useBotSessions } from "./useBotSessions";
+import { useGroupRoom } from "./useGroupRoom";
+import { useGroups } from "./useGroups";
 
 export function useWorkspace() {
   const { activeBot } = useHermes();
@@ -22,6 +24,8 @@ export function useWorkspace() {
   const [soulVersion, setSoulVersion] = useState(0);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [draftNewSession, setDraftNewSession] = useState(false);
+  const [groupId, setGroupId] = useState<string | null>(null);
+  const [newGroupOpen, setNewGroupOpen] = useState(false);
   const [routineModal, setRoutineModal] = useState<{ open: boolean; job: CronJob | null }>({
     open: false,
     job: null,
@@ -35,10 +39,14 @@ export function useWorkspace() {
   useEffect(() => {
     setSelectedSessionId(null);
     setDraftNewSession(false);
+    setGroupId(null);
   }, [activeBot?.name]);
 
   const botSessions = useBotSessions(activeBot?.name);
   const routines = useBotRoutines(activeBot?.name);
+  const groups = useGroups();
+  const closeGroup = useCallback(() => setGroupId(null), []);
+  const groupRoom = useGroupRoom(groups.api, groupId, closeGroup);
 
   const chat = useBotChat(() => setConnectionOpen(true), {
     overrideSessionId: selectedSessionId,
@@ -65,14 +73,17 @@ export function useWorkspace() {
   };
 
   const openBotChat = () => {
+    setGroupId(null);
     setSelectedSessionId(null);
     setDraftNewSession(false);
   };
   const selectSession = (sid: string) => {
+    setGroupId(null);
     setDraftNewSession(false);
     setSelectedSessionId(sid);
   };
   const startNewSession = () => {
+    setGroupId(null);
     setSelectedSessionId(null);
     setDraftNewSession(true);
   };
@@ -94,6 +105,14 @@ export function useWorkspace() {
     openBotChat,
     selectSession,
     startNewSession,
+    groups,
+    groupId,
+    groupRoom,
+    openGroup: (id: string) => setGroupId(id),
+    closeGroup,
+    newGroupOpen,
+    openNewGroup: () => setNewGroupOpen(true),
+    closeNewGroup: () => setNewGroupOpen(false),
     soulVersion,
     bumpSoulVersion: () => setSoulVersion((v) => v + 1),
     connectionOpen,

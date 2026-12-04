@@ -5,6 +5,7 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { BotSettingsModal } from "@/components/modals/BotSettingsModal";
 import { ConnectionModal } from "@/components/modals/ConnectionModal";
 import { NewBotModal } from "@/components/modals/NewBotModal";
+import { NewGroupModal } from "@/components/modals/NewGroupModal";
 import { RoutineModal } from "@/components/modals/RoutineModal";
 import { ToastStack } from "@/components/modals/ToastStack";
 
@@ -24,6 +25,7 @@ function BotWorkspace() {
 
       <ConnectionModal open={ws.connectionOpen} onClose={ws.closeConnection} />
       <NewBotModal open={ws.newBotOpen} onClose={ws.closeNewBot} />
+      <NewGroupModal open={ws.newGroupOpen} groups={ws.groups} onClose={ws.closeNewGroup} onCreated={ws.openGroup} />
       <BotSettingsModal
         open={ws.botSettingsOpen}
         bot={ws.activeBot}

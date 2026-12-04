@@ -6,6 +6,7 @@ import { WorkspacePages } from "@/components/pages/WorkspacePages";
 import { InspectorSheet } from "./InspectorSheet";
 import { MobileChatList } from "./MobileChatList";
 import { MobileComposer } from "./MobileComposer";
+import { MobileGroupComposer } from "./MobileGroupComposer";
 import { MobileTabBar } from "./MobileTabBar";
 
 export default function MobileShell({ ws }: { ws: Workspace }) {
@@ -30,6 +31,13 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
     setChatOpen(true);
     if (!history.state?.hermaxxChat) history.pushState({ hermaxxChat: true }, "");
   };
+  const groupId = ws.groupId;
+  useEffect(() => {
+    if (!groupId) return;
+    setChatOpen(true);
+    if (!history.state?.hermaxxChat) history.pushState({ hermaxxChat: true }, "");
+  }, [groupId]);
+
   const closeChat = () => {
     setSheetOpen(false);
     if (history.state?.hermaxxChat) history.back();
@@ -61,6 +69,7 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
               onToggleInspector={() => setSheetOpen((v) => !v)}
               onBack={closeChat}
               Composer={MobileComposer}
+              GroupComposer={MobileGroupComposer}
             />
           ) : (
             <MobileChatList ws={shellWs} onOpenChat={openChat} />

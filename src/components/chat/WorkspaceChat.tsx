@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 import type { Workspace } from "@/hooks/useWorkspace";
+import { GroupChatPane } from "@/components/groups/GroupChatPane";
+import type { GroupComposerProps } from "@/components/groups/GroupComposerParts";
 import type { ComposerProps } from "./ComposerParts";
 import { ChatPane } from "./ChatPane";
 
@@ -9,10 +11,23 @@ interface WorkspaceChatProps {
   onToggleInspector: () => void;
   onBack?: () => void;
   Composer: ComponentType<ComposerProps>;
+  GroupComposer: ComponentType<GroupComposerProps>;
 }
 
-export function WorkspaceChat({ ws, inspectorOpen, onToggleInspector, onBack, Composer }: WorkspaceChatProps) {
+export function WorkspaceChat({ ws, inspectorOpen, onToggleInspector, onBack, Composer, GroupComposer }: WorkspaceChatProps) {
   const { chat } = ws;
+  if (ws.groupId) {
+    return (
+      <GroupChatPane
+        room={ws.groupRoom}
+        methods={ws.groups.methods}
+        inspectorOpen={inspectorOpen}
+        onToggleInspector={onToggleInspector}
+        onBack={onBack}
+        Composer={GroupComposer}
+      />
+    );
+  }
   return (
     <ChatPane
       messages={chat.messages}
