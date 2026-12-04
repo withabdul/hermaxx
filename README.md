@@ -1,0 +1,63 @@
+# hermaxx
+
+A web client for the [Hermes Agent](https://github.com/NousResearch/hermes-agent) headless backend (`hermes serve`).
+
+hermaxx shows each Hermes **profile** as a **bot**. Each bot has its own chats, persona, skills, MCP servers, model, config, and routines. The UI is light and chat-first, in an iMessage-like style.
+
+Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients live in `src/hermes/` with no React code, so a future **GPUI (Rust)** desktop client can mirror the same contract.
+
+## Features
+
+- **Chats** — three columns: bot sidebar, chat pane, and bot inspector.
+  - **Sidebar**: bot roster (default bot first, then most recently active), sessions per bot, new session, new bot.
+  - **Chat**: JSON-RPC 2.0 WebSocket client for `/api/ws`. It streams tokens (`message.delta` with offset dedup), shows collapsible reasoning, and shows tool calls with inline diffs. You can steer a running turn (`session.steer`) and stop it (`session.interrupt`).
+  - **Interactive requests**: the server can ask for `approval`, `clarify`, `sudo`, `secret`, and vault prompts. hermaxx shows these as inline cards.
+  - **Composer**: per-chat model picker, reasoning effort slider, and a context meter (how full the context window is) with a "start fresh" action (`Ctrl/⌘+Shift+K`).
+  - **Inspector**: bot info, persona (`SOUL.md`) preview, read-only memory (`MEMORY.md` / `USER.md`), and the bot's routines.
+- **Bot settings** — avatar, persona editor (`Ctrl/⌘+S`), model assignment, and raw `config.yaml` editor.
+- **Library** — browse, preview, and download the files that bots create in their workspaces.
+- **Plugins & Skills** — per bot: enable, disable, and edit skills; enable, disable, and test MCP servers; models; config.
+- **Routines** — Hermes cron jobs for all bots or for one bot: create, edit, pause/resume, trigger now, delete.
+- **Auth modes** — Hermes `BasicAuthProvider` (`POST /auth/password-login` → HttpOnly cookie, plus a single-use `POST /api/auth/ws-ticket` for the WebSocket), HTTP `Authorization: Basic` (for Nginx/Caddy wrappers), and `HERMES_DASHBOARD_SESSION_TOKEN`.
+- **Demo Sandbox** — an in-memory backend, so you can preview every screen without a server.
+
+## Quick Start (VPS `hermes serve` + Basic Auth)
+
+1. Copy `.env.example` to `.env` and set your VPS HTTPS URL:
+   ```env
+   HERMES_TARGET_URL=https://hermes.yourdomain.com
+   ```
+2. Install dependencies:
+   ```bash
+   bun install
+   ```
+3. Run the dev server. It includes an HTTP + WebSocket proxy for `/api/*` and `/auth/*`, and rewrites `Origin` and `Set-Cookie`:
+   ```bash
+   bun run dev
+   ```
+4. Open the app, open the Connection modal, choose **Basic Login**, and sign in with your Hermes username and password. If no target is set, the app runs in **Demo Sandbox** mode.
+
+### Production Build + Local Bun Proxy
+
+```bash
+bun run build
+bun run serve
+```
+
+`server/proxy.ts` serves `dist/` on `http://127.0.0.1:4173` and relays `/api/*`, `/auth/*`, and `/api/ws`. It rewrites `Origin` and cookies. When it is bound to loopback and `HERMAXX_ALLOW_DYNAMIC_TARGET=true`, you can set the target URL from the Connection modal.
+
+### Typecheck
+
+```bash
+bun x tsc --noEmit -p tsconfig.app.json
+```
+
+## Environment
+
+| Variable | Use |
+| --- | --- |
+| `HERMES_TARGET_URL` | URL of the VPS that runs `hermes serve` |
+| `HERMES_SESSION_TOKEN` | Optional. Only for static `HERMES_DASHBOARD_SESSION_TOKEN` auth |
+| `HERMES_BASIC_USER` / `HERMES_BASIC_PASS` | Optional. Only when Nginx/Caddy HTTP Basic Auth wraps the VPS |
+| `PORT` | Port of the Bun proxy (default `4173`) |
+| `HERMAXX_ALLOW_DYNAMIC_TARGET` | Lets the Connection modal override the target URL (loopback only) |

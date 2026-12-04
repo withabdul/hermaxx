@@ -1,0 +1,119 @@
+/* Syntax highlighting tokens (rehype-highlight / highlight.js)
+ * Light palette inspired by GitHub Light & Apple Xcode; inverted override for iMessage blue bubbles.
+ */
+
+pre > code {
+  display: block;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+}
+
+.hljs {
+  color: #1f2328;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #6e7781;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-type,
+.hljs-template-tag {
+  color: #cf222e;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-template-variable,
+.hljs-meta .hljs-string {
+  color: #0a3069;
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #0550ae;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-variable.constant_ {
+  color: #0550ae;
+}
+
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-section {
+  color: #8250df;
+}
+
+.hljs-built_in,
+.hljs-variable,
+.hljs-params,
+.hljs-name,
+.hljs-tag {
+  color: #116329;
+}
+
+.hljs-operator,
+.hljs-punctuation {
+  color: #57606a;
+}
+
+.hljs-meta,
+.hljs-doctag {
+  color: #953800;
+}
+
+.hljs-addition {
+  color: #116329;
+  background-color: #dafbe1;
+}
+
+.hljs-deletion {
+  color: #82071e;
+  background-color: #ffebe9;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}
+
+/* Inverted high-contrast tokens inside iMessage blue (#007aff) user bubbles */
+.code-inverted .hljs { color: #f4f8ff; }
+.code-inverted .hljs-comment,
+.code-inverted .hljs-quote { color: rgba(255, 255, 255, 0.58); }
+.code-inverted .hljs-keyword,
+.code-inverted .hljs-selector-tag,
+.code-inverted .hljs-type { color: #ffb4be; }
+.code-inverted .hljs-string,
+.code-inverted .hljs-regexp { color: #b7f5d2; }
+.code-inverted .hljs-attr,
+.code-inverted .hljs-attribute,
+.code-inverted .hljs-property { color: #a8dbff; }
+.code-inverted .hljs-number,
+.code-inverted .hljs-literal { color: #ffe09e; }
+.code-inverted .hljs-title,
+.code-inverted .hljs-section { color: #e2c6ff; }
+.code-inverted .hljs-built_in,
+.code-inverted .hljs-name,
+.code-inverted .hljs-tag { color: #9cf0c8; }
+.code-inverted .hljs-operator,
+.code-inverted .hljs-punctuation { color: rgba(255, 255, 255, 0.72); }
+.code-inverted .hljs-addition { color: #b7f5d2; background-color: rgba(16, 185, 129, 0.25); }
+.code-inverted .hljs-deletion { color: #ffc2c9; background-color: rgba(239, 68, 68, 0.28); }
