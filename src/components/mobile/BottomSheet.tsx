@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import clsx from "clsx";
 
 interface BottomSheetProps {
@@ -7,14 +8,15 @@ interface BottomSheetProps {
   title: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
+  className?: string;
 }
 
-export function BottomSheet({ open, onClose, title, actions, children }: BottomSheetProps) {
-  return (
+export function BottomSheet({ open, onClose, title, actions, children, className }: BottomSheetProps) {
+  return createPortal(
     <div
       inert={!open}
       aria-hidden={!open}
-      className={clsx("fixed inset-0 z-40 flex items-end", !open && "pointer-events-none")}
+      className={clsx("fixed inset-0 flex items-end", className ?? "z-40", !open && "pointer-events-none")}
     >
       <div
         onClick={onClose}
@@ -37,6 +39,7 @@ export function BottomSheet({ open, onClose, title, actions, children }: BottomS
         </div>
         {children}
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }

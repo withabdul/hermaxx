@@ -1,6 +1,7 @@
 import type { Workspace } from "@/hooks/useWorkspace";
 import { InspectorActions, InspectorBody } from "@/components/inspector/InspectorBody";
 import { BottomSheet } from "./BottomSheet";
+import { ModelPickerSheet } from "./ModelPickerSheet";
 
 export function InspectorSheet({ ws, open, onClose }: { ws: Workspace; open: boolean; onClose: () => void }) {
   return (
@@ -13,6 +14,7 @@ export function InspectorSheet({ ws, open, onClose }: { ws: Workspace; open: boo
       <InspectorBody
         ws={ws}
         open={open}
+        ModelPicker={ModelPickerSheet}
         className="overscroll-contain pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       />
     </BottomSheet>

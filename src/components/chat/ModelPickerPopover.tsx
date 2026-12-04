@@ -4,23 +4,7 @@ import clsx from "clsx";
 import { useModelOptions } from "@/hooks/useModelOptions";
 import { useReasoningEffort } from "@/hooks/useReasoningEffort";
 import { effortMeta } from "@/lib/reasoningEffort";
-import { ModelPickerPanel } from "./ModelPickerPanel";
-
-interface ModelPickerPopoverProps {
-  profile?: string;
-  currentModel?: string | null;
-  currentProvider?: string | null;
-  disabled?: boolean;
-  /** Switch the open chat only. `ok: false` = no live chat to switch. */
-  onSwitchSession?: (provider: string, model: string) => Promise<{ ok: boolean; output?: string }>;
-  /** True when a chat exists, so "This chat" can be picked. */
-  hasSession?: boolean;
-  /**
-   * `composer`: pill in the chat input, panel opens above.
-   * `chip`: tag in the inspector card, panel opens below with fixed position (escapes the scroll container).
-   */
-  variant?: "composer" | "chip";
-}
+import { ModelPickerPanel, type ModelPickerProps } from "./ModelPickerPanel";
 
 const PANEL_W = 320;
 
@@ -32,7 +16,7 @@ export function ModelPickerPopover({
   onSwitchSession,
   hasSession = false,
   variant = "composer",
-}: ModelPickerPopoverProps) {
+}: ModelPickerProps) {
   const isChip = variant === "chip";
   const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(null);
   const [open, setOpen] = useState(false);

@@ -1,7 +1,9 @@
+import type { ComponentType } from "react";
 import { CaretRightIcon, GearSixIcon, PlusIcon, SpinnerGapIcon, XIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
 import type { Workspace } from "@/hooks/useWorkspace";
 import { useBotSkills } from "@/hooks/useBotSkills";
+import type { ModelPickerProps } from "@/components/chat/ModelPickerPanel";
 import { BotInfoCard } from "./BotInfoCard";
 import { MemorySection } from "./MemorySection";
 import { PersonaSection } from "./PersonaSection";
@@ -38,10 +40,11 @@ export function InspectorActions({ ws, onClose }: { ws: Workspace; onClose: () =
 interface InspectorBodyProps {
   ws: Workspace;
   open: boolean;
+  ModelPicker: ComponentType<ModelPickerProps>;
   className?: string;
 }
 
-export function InspectorBody({ ws, open, className }: InspectorBodyProps) {
+export function InspectorBody({ ws, open, ModelPicker, className }: InspectorBodyProps) {
   const bot = ws.activeBot;
   const { chat, routines } = ws;
   // One list for the info card and the Skills section, so both show the same numbers.
@@ -64,6 +67,7 @@ export function InspectorBody({ ws, open, className }: InspectorBodyProps) {
           sessionModel={chat.sessionModel}
           onSwitchModel={chat.switchModel}
           hasSession={ws.hasSession}
+          ModelPicker={ModelPicker}
         />
       )}
 

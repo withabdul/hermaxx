@@ -1,6 +1,7 @@
+import type { ComponentType } from "react";
 import { SparkleIcon } from "@phosphor-icons/react";
-import { ModelPickerPopover } from "@/components/chat/ModelPickerPopover";
 import clsx from "clsx";
+import type { ModelPickerProps } from "@/components/chat/ModelPickerPanel";
 import type { BotLiveState } from "@/hermes/rpcTypes";
 import type { BotProfile } from "@/hermes/types";
 import { formatBotName } from "@/lib/format";
@@ -20,6 +21,7 @@ interface BotInfoCardProps {
   sessionModel?: { provider: string; model: string } | null;
   onSwitchModel?: (provider: string, model: string) => Promise<{ ok: boolean; output?: string }>;
   hasSession?: boolean;
+  ModelPicker: ComponentType<ModelPickerProps>;
 }
 
 const STATE_BADGE: Record<BotLiveState, { label: string; dot: string }> = {
@@ -40,6 +42,7 @@ export function BotInfoCard({
   sessionModel,
   onSwitchModel,
   hasSession,
+  ModelPicker,
 }: BotInfoCardProps) {
   const badge = STATE_BADGE[avatarState];
 
@@ -84,7 +87,7 @@ export function BotInfoCard({
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-surface-soft pt-3">
         {/* Same picker as the chat composer, so both places switch models the same way. */}
-        <ModelPickerPopover
+        <ModelPicker
           variant="chip"
           profile={bot.name}
           currentModel={sessionModel?.model ?? bot.model}

@@ -8,6 +8,22 @@ import { EffortSlider } from "./EffortSlider";
 import { ModelList } from "./ModelList";
 import { ModelScopeSwitch } from "./ModelScopeSwitch";
 
+export interface ModelPickerProps {
+  profile?: string;
+  currentModel?: string | null;
+  currentProvider?: string | null;
+  disabled?: boolean;
+  /** Switch the open chat only. `ok: false` = no live chat to switch. */
+  onSwitchSession?: (provider: string, model: string) => Promise<{ ok: boolean; output?: string }>;
+  /** True when a chat exists, so "This chat" can be picked. */
+  hasSession?: boolean;
+  /**
+   * `composer`: pill in the chat input, panel opens above.
+   * `chip`: tag in the inspector card, panel opens below with fixed position (escapes the scroll container).
+   */
+  variant?: "composer" | "chip";
+}
+
 interface ModelPickerPanelProps {
   models: ReturnType<typeof useModelOptions>;
   effort: ReturnType<typeof useReasoningEffort>;

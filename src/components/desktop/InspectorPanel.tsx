@@ -2,6 +2,7 @@ import { CaretRightIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
 import type { Workspace } from "@/hooks/useWorkspace";
 import { InspectorActions, InspectorBody } from "@/components/inspector/InspectorBody";
+import { ModelPickerPopover } from "@/components/chat/ModelPickerPopover";
 
 export function InspectorPanel({ ws, open, onClose }: { ws: Workspace; open: boolean; onClose: () => void }) {
   return (
@@ -27,7 +28,7 @@ export function InspectorPanel({ ws, open, onClose }: { ws: Workspace; open: boo
           </button>
           <InspectorActions ws={ws} onClose={onClose} />
         </div>
-        <InspectorBody ws={ws} open={open} className="pb-6" />
+        <InspectorBody ws={ws} open={open} ModelPicker={ModelPickerPopover} className="pb-6" />
       </aside>
     </div>
   );

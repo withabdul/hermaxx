@@ -1,20 +1,11 @@
 import { useState } from "react";
-import { CaretUpDownIcon, XIcon } from "@phosphor-icons/react";
+import { CaretUpDownIcon, CpuIcon, XIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { useModelOptions } from "@/hooks/useModelOptions";
 import { useReasoningEffort } from "@/hooks/useReasoningEffort";
 import { effortMeta } from "@/lib/reasoningEffort";
-import { ModelPickerPanel } from "@/components/chat/ModelPickerPanel";
+import { ModelPickerPanel, type ModelPickerProps } from "@/components/chat/ModelPickerPanel";
 import { BottomSheet } from "./BottomSheet";
-
-interface ModelPickerSheetProps {
-  profile?: string;
-  currentModel?: string | null;
-  currentProvider?: string | null;
-  disabled?: boolean;
-  onSwitchSession?: (provider: string, model: string) => Promise<{ ok: boolean; output?: string }>;
-  hasSession?: boolean;
-}
 
 export function ModelPickerSheet({
   profile,
@@ -23,7 +14,9 @@ export function ModelPickerSheet({
   disabled,
   onSwitchSession,
   hasSession = false,
-}: ModelPickerSheetProps) {
+  variant = "composer",
+}: ModelPickerProps) {
+  const isChip = variant === "chip";
   const [open, setOpen] = useState(false);
   const models = useModelOptions({
     profile,
@@ -44,10 +37,13 @@ export function ModelPickerSheet({
         disabled={disabled || !profile}
         onClick={() => setOpen(true)}
         className={clsx(
-          "inline-flex h-8 min-w-0 max-w-full items-center gap-1.5 rounded-full px-2.5 transition-colors active:scale-98 disabled:pointer-events-none disabled:opacity-40 cursor-pointer",
-          open ? "bg-surface-soft text-ink" : "text-ink-muted",
+          "inline-flex min-w-0 max-w-full items-center gap-1.5 transition-colors active:scale-98 disabled:pointer-events-none disabled:opacity-40 cursor-pointer",
+          isChip
+            ? clsx("rounded-lg px-2 py-1 text-ink-body", open ? "bg-line" : "bg-surface-subtle")
+            : clsx("h-8 rounded-full px-2.5", open ? "bg-surface-soft text-ink" : "text-ink-muted"),
         )}
       >
+        {isChip && <CpuIcon size={12} className="shrink-0 text-ink-muted" />}
         <span className="truncate font-mono text-[11px]">{label}</span>
         <span className="shrink-0 font-mono text-[10px] text-ink-subtle">
           · {effortMeta(effortState.effort).short}
@@ -59,6 +55,7 @@ export function ModelPickerSheet({
         open={open}
         onClose={() => setOpen(false)}
         title="Model"
+        className="z-45"
         actions={
           <button
             type="button"
