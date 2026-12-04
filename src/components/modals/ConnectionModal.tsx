@@ -52,7 +52,7 @@ export function ConnectionModal({ open, onClose }: { open: boolean; onClose: () 
     const raw = targetUrl.trim().replace(/\/+$/, "");
     const cleanUrl = raw && !/^https?:\/\//i.test(raw) ? `https://${raw}` : raw;
     if (proxyMeta.dynamicAllowed && !proxyMeta.configured && !cleanUrl) {
-      setError("Enter your VPS domain (e.g. hermes.withabdul.com).");
+      setError("Enter your VPS domain (e.g. hermes.yourdomain.com).");
       return;
     }
     if (needsViteEnv) {

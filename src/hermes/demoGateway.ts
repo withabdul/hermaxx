@@ -96,7 +96,7 @@ export function createDemoGateway(store: DemoStore): GatewayClientInterface {
       choice === "deny"
         ? "Oke, aksi dibatalkan (`deny`). Belum ada perubahan yang dijalankan."
         : `Siap! Ini balasan **Demo Mode** dari **${bot?.display_name || activeProfile}**. Klik akun di kiri bawah untuk login ke ` +
-          "`hermes.withabdul.com` dan chat langsung dengan 5 bot asli lo di #brightside-shared.";
+          "`hermes.yourdomain.com` dan chat langsung dengan 5 bot asli lo di #brightside-shared.";
 
     let offset = 0;
     for (const chunk of reply.match(/.{1,6}/gs) ?? [reply]) {
