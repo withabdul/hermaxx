@@ -18,7 +18,7 @@ export function GroupAvatarStack({
       {shown.map((m, i) => (
         <span
           key={m.member_id}
-          className="absolute rounded-full bg-white ring-2 ring-white"
+          className="absolute"
           style={
             shown.length === 1
               ? { left: 0, top: 0 }

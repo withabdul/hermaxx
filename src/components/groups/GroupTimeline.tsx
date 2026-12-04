@@ -15,7 +15,8 @@ import type { GroupReply } from "@/hooks/useGroupRoom";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
 import { Markdown } from "@/components/ui/Markdown";
 import { Button } from "@/components/ui/Ui";
-import { highlightMentions, memberName } from "@/lib/groupMembers";
+import { memberName } from "@/lib/groupMembers";
+import { highlightMentions } from "@/lib/mentions";
 
 const GAP_MS = 10 * 60 * 1000;
 const SHOWN_KINDS = new Set([
@@ -113,6 +114,7 @@ export function GroupTimeline({
 }: GroupTimelineProps) {
   const { bots } = useHermes();
   const byId = new Map(members.map((m) => [m.member_id, m]));
+  const handles = members.map((m) => m.handle);
   const shown = events.filter(
     (e) => SHOWN_KINDS.has(e.kind) && (e.kind !== "room.activity" || e.payload.status === "bounded" || e.payload.error || e.payload.reason),
   );
@@ -146,7 +148,7 @@ export function GroupTimeline({
                     last ? "rounded-br-md imsg-tail-me" : "rounded-r-md",
                   )}
                 >
-                  {text && <Markdown content={highlightMentions(text, members)} inverted />}
+                  {text && <Markdown content={highlightMentions(text, handles)} inverted />}
                   {ev.payload.attachments?.length ? (
                     <Attachments items={ev.payload.attachments} inverted onOpen={(a) => onDownload(eventId, a)} />
                   ) : null}
@@ -177,7 +179,7 @@ export function GroupTimeline({
                         last ? "rounded-bl-md imsg-tail-bot" : "rounded-l-md",
                       )}
                     >
-                      {text && <Markdown content={highlightMentions(text, members)} />}
+                      {text && <Markdown content={highlightMentions(text, handles)} />}
                       {ev.payload.attachments?.length ? (
                         <Attachments items={ev.payload.attachments} onOpen={(a) => onDownload(eventId, a)} />
                       ) : null}

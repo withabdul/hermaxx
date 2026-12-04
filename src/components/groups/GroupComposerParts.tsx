@@ -4,14 +4,12 @@ import {
   PaperclipIcon,
   SpinnerGapIcon,
   StopIcon,
-  UsersThreeIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import type { GroupAttachment, GroupMember } from "@/hermes/groupTypes";
 import type { GroupComposerState } from "@/hooks/useGroupComposer";
 import type { GroupReply } from "@/hooks/useGroupRoom";
-import { BotAvatar } from "@/components/avatar/BotAvatar";
 
 export interface GroupComposerProps {
   members: GroupMember[];
@@ -24,42 +22,6 @@ export interface GroupComposerProps {
   onSend: (text: string, attachments: GroupAttachment[]) => Promise<boolean>;
   onUpload: (file: File) => Promise<GroupAttachment | null>;
   onStop: () => void;
-}
-
-export function MentionMenu({ composer, className }: { composer: GroupComposerState; className?: string }) {
-  if (composer.options.length === 0) return null;
-  return (
-    <div
-      className={clsx(
-        "animate-modal absolute bottom-full left-0 z-20 mb-2 max-h-60 overflow-y-auto rounded-2xl border border-line-mid bg-white p-1.5 shadow-[0_14px_38px_-12px_rgba(0,0,0,0.16)]",
-        className,
-      )}
-    >
-      {composer.options.map((o, i) => (
-        <button
-          key={o.handle}
-          type="button"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => composer.insertMention(o.handle)}
-          className={clsx(
-            "flex w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[12.5px] cursor-pointer",
-            i === composer.pick ? "bg-surface-soft" : "hover:bg-surface-soft",
-            "py-1.5 pointer-coarse:py-2.5",
-          )}
-        >
-          {o.profile ? (
-            <BotAvatar botName={o.profile} size={22} still depth={3} />
-          ) : (
-            <span className="flex size-5.5 items-center justify-center rounded-full bg-line text-ink-mid">
-              <UsersThreeIcon size={13} />
-            </span>
-          )}
-          <span className="min-w-0 flex-1 truncate font-medium text-ink">{o.label}</span>
-          <span className="shrink-0 font-mono text-[11px] text-ink-faint">@{o.handle}</span>
-        </button>
-      ))}
-    </div>
-  );
 }
 
 export function ReplyChip({ reply, onClear }: { reply: GroupReply | null; onClear: () => void }) {
@@ -158,8 +120,8 @@ export function GroupInput({
       disabled={disabled}
       value={composer.text}
       onChange={(e) => composer.change(e.target.value, e.target.selectionStart)}
-      onSelect={(e) => composer.syncQuery(e.currentTarget.value, e.currentTarget.selectionStart)}
-      onBlur={composer.closeMentions}
+      onSelect={(e) => composer.mentions.sync(e.currentTarget.value, e.currentTarget.selectionStart)}
+      onBlur={composer.mentions.close}
       onKeyDown={composer.onKeyDown}
       onPaste={(e) => {
         if (canAttach && e.clipboardData.files.length) {

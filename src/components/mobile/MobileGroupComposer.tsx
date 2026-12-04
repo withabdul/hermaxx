@@ -4,17 +4,17 @@ import {
   AttachmentTray,
   GroupInput,
   GroupSendButton,
-  MentionMenu,
   ReplyChip,
   type GroupComposerProps,
 } from "@/components/groups/GroupComposerParts";
+import { MentionMenu } from "@/components/chat/MentionMenu";
 
 export function MobileGroupComposer(props: GroupComposerProps) {
   const composer = useGroupComposer(props);
 
   return (
     <div className="relative">
-      <MentionMenu composer={composer} className="inset-x-0" />
+      <MentionMenu mentions={composer.mentions} className="inset-x-0" />
       <div className="rounded-3xl border border-line-mid bg-white p-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors focus-within:border-line-heavy">
         <ReplyChip reply={props.reply} onClear={props.onClearReply} />
         <AttachmentTray composer={composer} />

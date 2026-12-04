@@ -2,13 +2,9 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useHermes } from "@/context/HermesContext";
 import type { GroupAttachment, GroupMember } from "@/hermes/groupTypes";
 import { memberName } from "@/lib/groupMembers";
+import type { MentionOption } from "@/lib/mentions";
 import type { GroupReply } from "./useGroupRoom";
-
-export interface MentionOption {
-  handle: string;
-  label: string;
-  profile?: string;
-}
+import { useMentions } from "./useMentions";
 
 interface UseGroupComposerArgs {
   members: GroupMember[];
@@ -19,8 +15,6 @@ interface UseGroupComposerArgs {
   onSend: (text: string, attachments: GroupAttachment[]) => Promise<boolean>;
   onUpload: (file: File) => Promise<GroupAttachment | null>;
 }
-
-const MENTION_RE = /(^|\s)@([\w-]*)$/;
 
 export function useGroupComposer({
   members,
@@ -35,10 +29,17 @@ export function useGroupComposer({
   const [text, setText] = useState("");
   const [files, setFiles] = useState<GroupAttachment[]>([]);
   const [uploading, setUploading] = useState(0);
-  const [query, setQuery] = useState<string | null>(null);
-  const [pick, setPick] = useState(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const candidates = useMemo<MentionOption[]>(
+    () => [
+      ...members.map((m) => ({ handle: m.handle, label: memberName(m, bots), profile: m.profile })),
+      { handle: "everyone", label: "Everyone" },
+    ],
+    [members, bots],
+  );
+  const mentions = useMentions({ candidates, inputRef, text, setText });
 
   useEffect(() => {
     const el = inputRef.current;
@@ -51,37 +52,9 @@ export function useGroupComposer({
     if (reply) inputRef.current?.focus();
   }, [reply]);
 
-  const options = useMemo<MentionOption[]>(() => {
-    if (query === null) return [];
-    const q = query.toLowerCase();
-    const all: MentionOption[] = [
-      ...members.map((m) => ({ handle: m.handle, label: memberName(m, bots), profile: m.profile })),
-      { handle: "everyone", label: "Everyone" },
-    ];
-    return all.filter((o) => o.handle.toLowerCase().startsWith(q) || o.label.toLowerCase().includes(q));
-  }, [query, members, bots]);
-
-  const syncQuery = (value: string, caret: number | null) => {
-    const m = value.slice(0, caret ?? value.length).match(MENTION_RE);
-    setQuery(m ? m[2] : null);
-    setPick(0);
-  };
-
   const change = (value: string, caret: number | null) => {
     setText(value);
-    syncQuery(value, caret);
-  };
-
-  const insertMention = (handle: string) => {
-    const el = inputRef.current;
-    const caret = el?.selectionStart ?? text.length;
-    const before = text.slice(0, caret).replace(MENTION_RE, (_all, pre: string) => `${pre}@${handle} `);
-    setText(before + text.slice(caret));
-    setQuery(null);
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(before.length, before.length);
-    });
+    mentions.sync(value, caret);
   };
 
   const hasText = Boolean(text.trim()) || files.length > 0;
@@ -95,28 +68,12 @@ export function useGroupComposer({
     if (ok) {
       setText("");
       setFiles([]);
-      setQuery(null);
+      mentions.close();
     }
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (options.length > 0) {
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        e.preventDefault();
-        setPick((p) => (p + (e.key === "ArrowDown" ? 1 : options.length - 1)) % options.length);
-        return;
-      }
-      if (e.key === "Enter" || e.key === "Tab") {
-        e.preventDefault();
-        insertMention(options[Math.min(pick, options.length - 1)].handle);
-        return;
-      }
-      if (e.key === "Escape") {
-        e.preventDefault();
-        setQuery(null);
-        return;
-      }
-    }
+    if (mentions.onKeyDown(e)) return;
     if (e.key === "Escape" && reply) {
       onClearReply();
       return;
@@ -144,11 +101,7 @@ export function useGroupComposer({
   return {
     text,
     change,
-    syncQuery,
-    closeMentions: () => setQuery(null),
-    options,
-    pick,
-    insertMention,
+    mentions,
     files,
     uploading,
     addFiles,

@@ -1,9 +1,9 @@
 import { ArrowRightIcon, CheckIcon, SpinnerGapIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useHermes } from "@/context/HermesContext";
-import { groupHandle } from "@/hermes/groups";
 import type { ChatToolCall } from "@/hermes/rpcTypes";
 import type { BotProfile } from "@/hermes/types";
 import { formatBotName } from "@/lib/format";
+import { botHandle } from "@/lib/mentions";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
 
 export const AGENT_MESSAGE_TOOL = "message_agent";
@@ -23,7 +23,7 @@ function findBot(bots: BotProfile[], target: string): BotProfile | undefined {
   return bots.find(
     (b) =>
       b.name.toLowerCase() === key ||
-      groupHandle(b.name) === key ||
+      botHandle(b.name, bots) === key ||
       formatBotName(b).toLowerCase() === key,
   );
 }

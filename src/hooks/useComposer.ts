@@ -1,14 +1,21 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useHermes } from "@/context/HermesContext";
+import { botMentionOptions } from "@/lib/mentions";
+import { useMentions } from "./useMentions";
 
 interface UseComposerArgs {
+  profile?: string;
   disabled?: boolean;
   onSend: (text: string) => void;
   onStartFresh?: () => void;
 }
 
-export function useComposer({ disabled, onSend, onStartFresh }: UseComposerArgs) {
+export function useComposer({ profile, disabled, onSend, onStartFresh }: UseComposerArgs) {
+  const { bots } = useHermes();
   const [text, setText] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const candidates = useMemo(() => botMentionOptions(bots, profile), [bots, profile]);
+  const mentions = useMentions({ candidates, inputRef, text, setText });
 
   // Ctrl/⌘+Shift+K: start a fresh chat (shown in the context meter menu).
   useEffect(() => {
@@ -35,17 +42,24 @@ export function useComposer({ disabled, onSend, onStartFresh }: UseComposerArgs)
     const trimmed = text.trim();
     if (!trimmed) return;
     setText("");
+    mentions.close();
     onSend(trimmed);
   };
 
   const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
+  const change = (value: string, caret: number | null) => {
+    setText(value);
+    mentions.sync(value, caret);
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (mentions.onKeyDown(e)) return;
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !isTouch()) {
       e.preventDefault();
       submit();
     }
   };
 
-  return { text, setText, inputRef, submit, onKeyDown, hasText: Boolean(text.trim()) };
+  return { text, setText, change, mentions, inputRef, submit, onKeyDown, hasText: Boolean(text.trim()) };
 }

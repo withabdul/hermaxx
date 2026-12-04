@@ -99,7 +99,9 @@ export function ComposerInput({
       rows={1}
       disabled={disabled}
       value={composer.text}
-      onChange={(e) => composer.setText(e.target.value)}
+      onChange={(e) => composer.change(e.target.value, e.target.selectionStart)}
+      onSelect={(e) => composer.mentions.sync(e.currentTarget.value, e.currentTarget.selectionStart)}
+      onBlur={composer.mentions.close}
       onKeyDown={composer.onKeyDown}
       placeholder={streaming ? `Steer ${botLabel}...` : `Message ${botLabel}`}
       className={clsx(

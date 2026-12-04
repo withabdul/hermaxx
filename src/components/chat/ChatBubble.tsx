@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { CheckIcon, CopyIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
+import { useHermes } from "@/context/HermesContext";
 import type { ChatMessage } from "@/hermes/rpcTypes";
+import { botHandle, highlightMentions } from "@/lib/mentions";
 import { Markdown } from "@/components/ui/Markdown";
 import { ActivitySummary } from "./ActivitySummary";
 import { AGENT_MESSAGE_TOOL, AgentMessageCard } from "./AgentMessageCard";
@@ -24,6 +26,7 @@ function TypingIndicator() {
 
 export function ChatBubble({ message, isFirstInGroup, isLastInGroup }: ChatBubbleProps) {
   const [copied, setCopied] = useState(false);
+  const { bots } = useHermes();
   const isMe = message.role === "user";
   const agentTools = message.tools?.filter((t) => t.name === AGENT_MESSAGE_TOOL) ?? [];
   const otherTools = message.tools?.filter((t) => t.name !== AGENT_MESSAGE_TOOL);
@@ -53,7 +56,7 @@ export function ChatBubble({ message, isFirstInGroup, isLastInGroup }: ChatBubbl
             !isFirstInGroup && isLastInGroup && "rounded-[20px] rounded-r-md imsg-tail-me",
           )}
         >
-          <Markdown content={message.text} inverted />
+          <Markdown content={highlightMentions(message.text, bots.map((b) => botHandle(b.name, bots)))} inverted />
         </div>
       </div>
     );

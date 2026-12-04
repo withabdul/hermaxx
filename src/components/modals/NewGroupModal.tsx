@@ -5,6 +5,7 @@ import { useHermes } from "@/context/HermesContext";
 import { localMember, newId } from "@/hermes/groups";
 import type { GroupsHandle } from "@/hooks/useGroups";
 import { formatBotName } from "@/lib/format";
+import { botHandle } from "@/lib/mentions";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
 import { Button, ModalFrame } from "@/components/ui/Ui";
 
@@ -40,7 +41,7 @@ export function NewGroupModal({ open, groups, onClose, onCreated }: NewGroupModa
     try {
       const members = picked.map((p) => {
         const bot = bots.find((b) => b.name === p);
-        return localMember(p, bot ? formatBotName(bot) : p);
+        return localMember(p, bot ? formatBotName(bot) : p, botHandle(p, bots));
       });
       const fallback = members.map((m) => m.display_name).slice(0, 3).join(", ");
       const { room } = await groups.api.create(name.trim() || fallback, members, roomId);

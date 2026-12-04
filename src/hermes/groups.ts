@@ -28,11 +28,11 @@ export function groupHandle(profile: string): string {
   return profile.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "bot";
 }
 
-export function localMember(profile: string, displayName?: string): GroupMember {
+export function localMember(profile: string, displayName?: string, handle?: string): GroupMember {
   return {
     member_id: profile,
     profile,
-    handle: groupHandle(profile),
+    handle: handle ?? groupHandle(profile),
     display_name: displayName,
     target: { kind: "local", profile },
   };
