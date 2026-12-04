@@ -18,7 +18,8 @@ Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients l
   - **Mentions**: type `@` in a bot chat to pick another bot (Hermes handles, `@hermes` for the default bot). The bot you chat with reads the mention and can pass the message on with `message_agent`.
   - **Bot-to-bot messages**: when a bot uses the `message_agent` tool, the chat shows a card with the target bots, the message, and the delivery status. Tap a target to open that bot's chat.
 - **Group Chats** — Hermes hosted rooms (`groups.*` RPC). Create a group from 2 or more bots, then chat with all of them in one thread.
-  - **Mentions**: type `@` to pick a bot, or `@everyone` for all. A reply to a bot message stays in its thread and mentions that bot.
+  - **Threads**: like Hermes Desktop, each message in the group starts a new thread. The group shows each thread's first message with a reply count, who replied, and who is typing. Open a thread to read it and reply in it: a side panel on desktop, a full screen on mobile.
+  - **Mentions**: type `@` to pick a bot, or `@everyone` for all. Replying to a bot message inside a thread mentions that bot.
   - **Routing**: choose who answers a message without a mention: everyone, a lead bot, or auto (a quick model call picks).
   - **Live**: updates on the gateway's `groups.changed` event, with a polling backstop. Shows which bots are working, routing notes, and a Continue button when a bot discussion hits its round limit.
   - **Control**: stop all work, retry a failed task, and approve or deny a member's command.

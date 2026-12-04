@@ -12,9 +12,18 @@ interface WorkspaceChatProps {
   onBack?: () => void;
   Composer: ComponentType<ComposerProps>;
   GroupComposer: ComponentType<GroupComposerProps>;
+  onOpenThread: (threadId: string) => void;
 }
 
-export function WorkspaceChat({ ws, inspectorOpen, onToggleInspector, onBack, Composer, GroupComposer }: WorkspaceChatProps) {
+export function WorkspaceChat({
+  ws,
+  inspectorOpen,
+  onToggleInspector,
+  onBack,
+  Composer,
+  GroupComposer,
+  onOpenThread,
+}: WorkspaceChatProps) {
   const { chat } = ws;
   if (ws.groupId) {
     return (
@@ -24,6 +33,8 @@ export function WorkspaceChat({ ws, inspectorOpen, onToggleInspector, onBack, Co
         inspectorOpen={inspectorOpen}
         onToggleInspector={onToggleInspector}
         onBack={onBack}
+        activeThreadId={ws.groupThreadId}
+        onOpenThread={onOpenThread}
         Composer={GroupComposer}
       />
     );

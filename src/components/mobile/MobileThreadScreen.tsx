@@ -1,0 +1,26 @@
+import { CaretLeftIcon } from "@phosphor-icons/react";
+import type { Workspace } from "@/hooks/useWorkspace";
+import { GroupThreadView } from "@/components/groups/GroupThreadView";
+import { MobileGroupComposer } from "./MobileGroupComposer";
+
+export function MobileThreadScreen({ ws, threadId, onBack }: { ws: Workspace; threadId: string; onBack: () => void }) {
+  return (
+    <div className="animate-modal fixed inset-0 z-30 flex flex-col bg-white">
+      <div className="flex shrink-0 items-center gap-2 border-b border-line-soft px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back to group"
+          className="flex size-9.5 items-center justify-center rounded-full text-ink transition-transform duration-150 active:scale-92 cursor-pointer"
+        >
+          <CaretLeftIcon size={19} weight="bold" />
+        </button>
+        <div className="min-w-0">
+          <p className="text-[15px] font-semibold tracking-[-0.015em] text-ink">Thread</p>
+          <p className="truncate text-[11.5px] text-ink-faint">{ws.groupRoom.room?.name}</p>
+        </div>
+      </div>
+      <GroupThreadView room={ws.groupRoom} threadId={threadId} methods={ws.groups.methods} Composer={MobileGroupComposer} />
+    </div>
+  );
+}

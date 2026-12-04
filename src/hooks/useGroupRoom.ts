@@ -141,11 +141,12 @@ export function useGroupRoom(api: GroupsApi, roomId: string | null, onGone?: () 
     }
   };
 
-  const send = async (text: string, attachments: GroupAttachment[], reply: GroupReply | null) => {
+  const send = async (text: string, attachments: GroupAttachment[], inThread?: string) => {
     if (!roomId) return false;
-    const threadId = reply?.threadId ?? pending.current?.threadId ?? newId();
     const prev = pending.current;
-    const eventId = prev && prev.text === text && prev.threadId === threadId ? prev.eventId : newId();
+    const retry = prev && prev.text === text && (!inThread || prev.threadId === inThread);
+    const threadId = inThread ?? (retry ? prev.threadId : newId());
+    const eventId = retry ? prev.eventId : newId();
     pending.current = { eventId, text, threadId };
     setSending(true);
     try {

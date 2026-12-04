@@ -26,6 +26,7 @@ export function useWorkspace() {
   const [draftNewSession, setDraftNewSession] = useState(false);
   const [groupId, setGroupId] = useState<string | null>(null);
   const [newGroupOpen, setNewGroupOpen] = useState(false);
+  const [groupThreadId, setGroupThreadId] = useState<string | null>(null);
   const [routineModal, setRoutineModal] = useState<{ open: boolean; job: CronJob | null }>({
     open: false,
     job: null,
@@ -47,6 +48,11 @@ export function useWorkspace() {
   const groups = useGroups();
   const closeGroup = useCallback(() => setGroupId(null), []);
   const groupRoom = useGroupRoom(groups.api, groupId, closeGroup);
+  const closeThread = useCallback(() => setGroupThreadId(null), []);
+
+  useEffect(() => {
+    setGroupThreadId(null);
+  }, [groupId]);
 
   const chat = useBotChat(() => setConnectionOpen(true), {
     overrideSessionId: selectedSessionId,
@@ -110,6 +116,9 @@ export function useWorkspace() {
     groupRoom,
     openGroup: (id: string) => setGroupId(id),
     closeGroup,
+    groupThreadId,
+    openThread: (id: string) => setGroupThreadId(id),
+    closeThread,
     newGroupOpen,
     openNewGroup: () => setNewGroupOpen(true),
     closeNewGroup: () => setNewGroupOpen(false),

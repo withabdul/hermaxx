@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, type ComponentType } from "react";
 import { ArrowClockwiseIcon, CaretLeftIcon, ShieldWarningIcon, SpinnerGapIcon } from "@phosphor-icons/react";
 import { useHermes } from "@/context/HermesContext";
 import type { GroupPendingAction } from "@/hermes/groupTypes";
-import type { GroupReply, GroupRoomHandle } from "@/hooks/useGroupRoom";
-import { BotAvatar } from "@/components/avatar/BotAvatar";
+import { memberName } from "@/lib/groupMembers";
+import { buildThreads } from "@/lib/groupThreads";
+import type { GroupRoomHandle } from "@/hooks/useGroupRoom";
 import { Button } from "@/components/ui/Ui";
 import { GroupAvatarStack } from "./GroupAvatarStack";
 import type { GroupComposerProps } from "./GroupComposerParts";
+import { GroupThreadSummary } from "./GroupThreadSummary";
 import { GroupTimeline } from "./GroupTimeline";
-import { memberName } from "@/lib/groupMembers";
+import { GroupTypingRow } from "./GroupTypingRow";
 
 interface GroupChatPaneProps {
   room: GroupRoomHandle;
@@ -16,6 +18,8 @@ interface GroupChatPaneProps {
   inspectorOpen: boolean;
   onToggleInspector: () => void;
   onBack?: () => void;
+  activeThreadId: string | null;
+  onOpenThread: (threadId: string) => void;
   Composer: ComponentType<GroupComposerProps>;
 }
 
@@ -71,9 +75,17 @@ function ActionCard({
   );
 }
 
-export function GroupChatPane({ room, methods, inspectorOpen, onToggleInspector, onBack, Composer }: GroupChatPaneProps) {
+export function GroupChatPane({
+  room,
+  methods,
+  inspectorOpen,
+  onToggleInspector,
+  onBack,
+  activeThreadId,
+  onOpenThread,
+  Composer,
+}: GroupChatPaneProps) {
   const { bots } = useHermes();
-  const [reply, setReply] = useState<GroupReply | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const members = room.room?.members ?? [];
@@ -81,9 +93,12 @@ export function GroupChatPane({ room, methods, inspectorOpen, onToggleInspector,
   const activity = room.driver?.member_activity ?? [];
   const actions = room.driver?.pending_actions ?? [];
   const offers = (m: string) => !methods || methods.includes(m);
+  const { main, threads, starters } = useMemo(() => buildThreads(room.events), [room.events]);
+  const looseActivity = activity.filter((a) => !a.thread_id || !threads.has(a.thread_id));
+  const workingIn = (threadId: string) =>
+    activity.filter((a) => a.thread_id === threadId).map((a) => a.member_id);
 
   useEffect(() => {
-    setReply(null);
     stick.current = true;
   }, [room.roomId]);
 
@@ -141,43 +156,40 @@ export function GroupChatPane({ room, methods, inspectorOpen, onToggleInspector,
               <GroupAvatarStack members={members} size={76} />
               <h2 className="mt-4 text-base font-semibold tracking-[-0.02em] text-ink">{room.room?.name}</h2>
               <p className="mt-1 max-w-sm text-[13px] text-ink-muted">
-                Type <span className="font-mono">@name</span> to ask one bot, or{" "}
+                Each message starts a new thread. Type <span className="font-mono">@name</span> to ask one bot, or{" "}
                 <span className="font-mono">@everyone</span> to ask them all.
               </p>
             </div>
           ) : (
             <GroupTimeline
-              events={room.events}
+              events={main}
+              allEvents={room.events}
               members={members}
               maxContinues={room.driver?.max_continues}
               busy={room.busy}
               canContinue={offers("groups.continue")}
-              onReply={setReply}
+              onReply={(reply) => onOpenThread(reply.threadId)}
               onContinue={(id) => void room.continueDiscussion(id)}
               onStop={() => void room.stop()}
               onDownload={(eventId, att) => void room.download(eventId, att)}
+              after={(ev) => {
+                const thread = starters.get(ev);
+                return thread ? (
+                  <GroupThreadSummary
+                    thread={thread}
+                    members={members}
+                    workingIds={workingIn(thread.id)}
+                    active={thread.id === activeThreadId}
+                    onOpen={() => onOpenThread(thread.id)}
+                  />
+                ) : null;
+              }}
             />
           )}
 
-          {activity.map((a) => {
-            const member = byId.get(a.member_id);
-            return (
-              <div key={`${a.member_id}:${a.thread_id ?? ""}`} className="animate-msg mt-3 flex items-end gap-2 pl-1">
-                <BotAvatar botName={member?.profile ?? a.member_id} size={28} state="working" depth={3} />
-                <div className="flex flex-col items-start">
-                  <span className="mb-0.5 px-3 text-[11px] font-medium text-ink-muted">
-                    {memberName(member, bots, a.member_id)}
-                    {a.tool ? ` · ${a.tool}` : ""}
-                  </span>
-                  <div className="imsg-bubble-bot inline-flex items-center gap-1 rounded-[20px] rounded-bl-md bg-imsg-gray px-4 py-3">
-                    <span className="typing-dot size-2 rounded-full bg-ink-faint" />
-                    <span className="typing-dot size-2 rounded-full bg-ink-faint [animation-delay:160ms]" />
-                    <span className="typing-dot size-2 rounded-full bg-ink-faint [animation-delay:320ms]" />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {looseActivity.map((a) => (
+            <GroupTypingRow key={`${a.member_id}:${a.thread_id ?? ""}`} activity={a} member={byId.get(a.member_id)} />
+          ))}
         </div>
       </div>
 
@@ -198,13 +210,12 @@ export function GroupChatPane({ room, methods, inspectorOpen, onToggleInspector,
             working={Boolean(room.driver?.working)}
             sending={room.sending}
             canAttach={offers("groups.attachment.upload")}
-            reply={reply}
-            onClearReply={() => setReply(null)}
+            reply={null}
+            onClearReply={() => {}}
+            placeholder={`New thread in ${room.room?.name ?? "group"}…`}
             onSend={async (text, attachments) => {
               stick.current = true;
-              const ok = await room.send(text, attachments, reply);
-              if (ok) setReply(null);
-              return ok;
+              return room.send(text, attachments);
             }}
             onUpload={room.upload}
             onStop={() => void room.stop()}

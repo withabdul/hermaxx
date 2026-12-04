@@ -22,6 +22,7 @@ export interface GroupComposerProps {
   onSend: (text: string, attachments: GroupAttachment[]) => Promise<boolean>;
   onUpload: (file: File) => Promise<GroupAttachment | null>;
   onStop: () => void;
+  placeholder: string;
 }
 
 export function ReplyChip({ reply, onClear }: { reply: GroupReply | null; onClear: () => void }) {
@@ -106,11 +107,13 @@ export function GroupInput({
   composer,
   disabled,
   canAttach,
+  placeholder,
   className,
 }: {
   composer: GroupComposerState;
   disabled?: boolean;
   canAttach: boolean;
+  placeholder: string;
   className?: string;
 }) {
   return (
@@ -129,7 +132,7 @@ export function GroupInput({
           void composer.addFiles(e.clipboardData.files);
         }
       }}
-      placeholder="Message the group (@ to mention)"
+      placeholder={placeholder}
       className={clsx(
         "max-h-35 min-h-8 resize-none bg-transparent py-1.5 leading-[1.4] text-ink placeholder:text-ink-subtle focus:outline-none",
         className,

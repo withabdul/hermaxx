@@ -24,6 +24,7 @@ export function DesktopGroupComposer(props: GroupComposerProps) {
             composer={composer}
             disabled={props.disabled}
             canAttach={props.canAttach}
+            placeholder={props.placeholder}
             className="min-w-0 flex-1 text-[13.75px]"
           />
           <GroupSendButton composer={composer} working={props.working} sending={props.sending} onStop={props.onStop} />

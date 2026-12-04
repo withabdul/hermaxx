@@ -22,6 +22,7 @@ export function MobileGroupComposer(props: GroupComposerProps) {
           composer={composer}
           disabled={props.disabled}
           canAttach={props.canAttach}
+          placeholder={props.placeholder}
           className="block w-full px-2 text-base"
         />
         <div className="flex items-center gap-1">

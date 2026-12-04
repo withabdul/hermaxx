@@ -8,11 +8,13 @@ import { MobileChatList } from "./MobileChatList";
 import { MobileComposer } from "./MobileComposer";
 import { MobileGroupComposer } from "./MobileGroupComposer";
 import { MobileTabBar } from "./MobileTabBar";
+import { MobileThreadScreen } from "./MobileThreadScreen";
 
 export default function MobileShell({ ws }: { ws: Workspace }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const botName = ws.activeBot?.name;
+  const { closeThread } = ws;
 
   useEffect(() => {
     setSheetOpen(false);
@@ -20,12 +22,16 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
 
   useEffect(() => {
     const onPop = () => {
-      setChatOpen(false);
-      setSheetOpen(false);
+      const state = history.state as { hermaxxChat?: boolean; hermaxxThread?: boolean } | null;
+      if (!state?.hermaxxThread) closeThread();
+      if (!state?.hermaxxChat) {
+        setChatOpen(false);
+        setSheetOpen(false);
+      }
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [closeThread]);
 
   const openChat = () => {
     setChatOpen(true);
@@ -44,11 +50,22 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
     else setChatOpen(false);
   };
 
+  const openThread = (threadId: string) => {
+    setSheetOpen(false);
+    ws.openThread(threadId);
+    if (!history.state?.hermaxxThread) history.pushState({ hermaxxChat: true, hermaxxThread: true }, "");
+  };
+  const closeThreadScreen = () => {
+    if (history.state?.hermaxxThread) history.back();
+    else closeThread();
+  };
+
   const openView = (view: AppView, bot?: string) => {
     setSheetOpen(false);
     ws.openView(view, bot);
   };
   const shellWs: Workspace = { ...ws, openView };
+  const threadId = chatOpen && ws.groupId ? ws.groupThreadId : null;
 
   return (
     <>
@@ -70,10 +87,12 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
               onBack={closeChat}
               Composer={MobileComposer}
               GroupComposer={MobileGroupComposer}
+              onOpenThread={openThread}
             />
           ) : (
             <MobileChatList ws={shellWs} onOpenChat={openChat} />
           )}
+          {threadId && <MobileThreadScreen ws={shellWs} threadId={threadId} onBack={closeThreadScreen} />}
           <InspectorSheet ws={shellWs} open={sheetOpen} onClose={() => setSheetOpen(false)} />
         </>
       )}
