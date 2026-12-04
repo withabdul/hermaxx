@@ -14,11 +14,12 @@ Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients l
   - **Interactive requests**: the server can ask for `approval`, `clarify`, `sudo`, `secret`, and vault prompts. hermaxx shows these as inline cards.
   - **Composer**: per-chat model picker, reasoning effort slider, and a context meter (how full the context window is) with a "start fresh" action (`Ctrl/⌘+Shift+K`).
   - **Header**: click the bot notch to show or hide the inspector.
-  - **Inspector**: bot info, persona (`SOUL.md`) preview, read-only memory (`MEMORY.md` / `USER.md`), and the bot's routines.
-- **Bot settings** — avatar, persona editor (`Ctrl/⌘+S`), model assignment, and raw `config.yaml` editor.
+  - **Inspector**: bot info, persona (`SOUL.md`) preview, the bot's skills with quick on/off switches, read-only memory (`MEMORY.md` / `USER.md`), and the bot's routines.
+- **Bot settings** — avatar, persona editor (`Ctrl/⌘+S`), and raw `config.yaml` editor.
 - **Library** — browse, preview, and download the files that bots create in their workspaces.
-- **Plugins & Skills** — per bot: enable, disable, and edit skills; enable, disable, and test MCP servers; models; config.
+- **Plugins & Skills** — per bot: enable, disable, edit, and lock skills (a locked skill cannot be edited by the bot); search, preview, install, and uninstall Skills Hub skills into one bot; badges for hub, bundled, and shared (`skills.external_dirs`) skills; the list reloads on the gateway's `skills.changed` event. Also: enable, disable, and test MCP servers; models; config.
 - **Routines** — Hermes cron jobs for all bots or for one bot: create, edit, pause/resume, trigger now, delete.
+- **System** — live host stats from `GET /api/system/stats`: CPU and memory (with sparklines), disk, uptime, OS, and the Hermes process. Polls every 3 s; you can pause it.
 - **Auth modes** — Hermes `BasicAuthProvider` (`POST /auth/password-login` → HttpOnly cookie, plus a single-use `POST /api/auth/ws-ticket` for the WebSocket), HTTP `Authorization: Basic` (for Nginx/Caddy wrappers), and `HERMES_DASHBOARD_SESSION_TOKEN`. Before you sign in, the Connection modal shows a copyable AI prompt and shell commands that set up `hermes serve` with Basic Login on your VPS.
 - **Demo Sandbox** — an in-memory backend, so you can preview every screen without a server.
 

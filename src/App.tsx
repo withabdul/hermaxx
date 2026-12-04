@@ -16,9 +16,17 @@ import { LibraryPage } from "@/components/pages/LibraryPage";
 import { ALL_BOTS } from "@/components/pages/PageShell";
 import { PluginsPage } from "@/components/pages/PluginsPage";
 import { RoutinesPage } from "@/components/pages/RoutinesPage";
+import { SystemPage } from "@/components/pages/SystemPage";
 import { BotSidebar } from "@/components/sidebar/BotSidebar";
 
 const RAIL_KEY = "hermaxx.navRailExpanded";
+const VIEW_KEY = "hermaxx.view";
+const VIEWS: readonly AppView[] = ["chats", "library", "plugins", "routines", "system"];
+
+function loadView(): AppView {
+  const saved = localStorage.getItem(VIEW_KEY);
+  return VIEWS.includes(saved as AppView) ? (saved as AppView) : "chats";
+}
 
 function BotWorkspace() {
   const { activeBot, toasts, dismissToast } = useHermes();
@@ -26,7 +34,7 @@ function BotWorkspace() {
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [connectionOpen, setConnectionOpen] = useState(false);
   const [newBotOpen, setNewBotOpen] = useState(false);
-  const [view, setView] = useState<AppView>("chats");
+  const [view, setView] = useState<AppView>(loadView);
   const [railExpanded, setRailExpanded] = useState(
     () => localStorage.getItem(RAIL_KEY) === "1",
   );
@@ -36,6 +44,9 @@ function BotWorkspace() {
   useEffect(() => {
     localStorage.setItem(RAIL_KEY, railExpanded ? "1" : "0");
   }, [railExpanded]);
+  useEffect(() => {
+    localStorage.setItem(VIEW_KEY, view);
+  }, [view]);
   const [botSettingsOpen, setBotSettingsOpen] = useState(false);
   const [botSettingsTab, setBotSettingsTab] = useState<BotSettingsTab>("avatar");
   /** Bumped when SOUL.md is saved so the inspector's Persona preview reloads. */
@@ -96,6 +107,7 @@ function BotWorkspace() {
       {view === "routines" && (
         <RoutinesPage filter={routinesFilter} onChangeFilter={setRoutinesFilter} />
       )}
+      {view === "system" && <SystemPage />}
 
       {view === "chats" && (
       <>
@@ -154,6 +166,9 @@ function BotWorkspace() {
           onOpenRoutines={() => openView("routines", activeBot?.name)}
           soulVersion={soulVersion}
           onEditPersona={() => openBotSettings("persona")}
+          sessionModel={chat.sessionModel}
+          onSwitchModel={chat.switchModel}
+          hasSession={Boolean(chat.sessionId) && !draftNewSession}
         />
       </>
       )}

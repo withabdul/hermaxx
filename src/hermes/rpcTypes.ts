@@ -21,6 +21,8 @@ export type GatewayEventName =
   | "request.cancel"
   | "session.info"
   | "session.usage"
+  /** A skill root moved; payload is `{}` (tui_gateway/change_watcher.py). */
+  | "skills.changed"
   | "error"
   | (string & {});
 

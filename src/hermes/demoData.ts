@@ -168,10 +168,10 @@ export function createDemoStore(): DemoStore {
       ],
     },
     skills: [
-      { name: "brief-router", description: "Route tasks across specialist Hermes bots with @mentions.", category: "ops", enabled: true, path: "~/.hermes/skills/brief-router/SKILL.md", content: "# Brief Router\n\nDelegate tasks to the right specialist profile cleanly.\n" },
-      { name: "social-carousel", description: "Format crisp multi-slide visual copy and aspect specs.", category: "creative", enabled: true, path: "~/.hermes/skills/social-carousel/SKILL.md", content: "# Social Carousel\n\nKeep slide 1 under 9 words.\n" },
-      { name: "vps-ops-audit", description: "Read-only diagnostics for systemd, Caddy TLS, RAM, and NVMe.", category: "infra", enabled: true, path: "~/.hermes/skills/vps-ops-audit/SKILL.md", content: "# VPS Ops Audit\n\nInspect `systemctl status` before making edits.\n" },
-      { name: "release-digest", description: "Summarize upstream GitHub releases into concise briefs.", category: "automation", enabled: false, path: "~/.hermes/skills/release-digest/SKILL.md", content: "# Release Digest\n\nGroup into Breaking, Features, and Fixes.\n" },
+      { name: "brief-router", description: "Route tasks across specialist Hermes bots with @mentions.", category: "ops", enabled: true, provenance: "agent", path: "~/.hermes/skills/brief-router/SKILL.md", content: "# Brief Router\n\nDelegate tasks to the right specialist profile cleanly.\n" },
+      { name: "social-carousel", description: "Format crisp multi-slide visual copy and aspect specs.", category: "creative", enabled: true, provenance: "bundled", path: "~/.hermes/skills/social-carousel/SKILL.md", content: "# Social Carousel\n\nKeep slide 1 under 9 words.\n" },
+      { name: "vps-ops-audit", description: "Read-only diagnostics for systemd, Caddy TLS, RAM, and NVMe.", category: "infra", enabled: true, provenance: "external", locked: true, path: "~/.hermes/skills/vps-ops-audit/SKILL.md", content: "# VPS Ops Audit\n\nInspect `systemctl status` before making edits.\n" },
+      { name: "release-digest", description: "Summarize upstream GitHub releases into concise briefs.", category: "automation", enabled: false, provenance: "agent", path: "~/.hermes/skills/release-digest/SKILL.md", content: "# Release Digest\n\nGroup into Breaking, Features, and Fixes.\n" },
     ],
     mcp: [
       { name: "zapi", transport: "http", url: "https://mcp.zapi.ink/mcp", enabled: true, source: "config" },

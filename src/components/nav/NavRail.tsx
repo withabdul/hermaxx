@@ -3,6 +3,7 @@ import {
   AlarmIcon,
   BooksIcon,
   ChatsCircleIcon,
+  GaugeIcon,
   PuzzlePieceIcon,
   SidebarSimpleIcon,
   type IconProps,
@@ -10,7 +11,7 @@ import {
 import clsx from "clsx";
 import { useHermes } from "@/context/HermesContext";
 
-export type AppView = "chats" | "library" | "plugins" | "routines";
+export type AppView = "chats" | "library" | "plugins" | "routines" | "system";
 
 const ITEMS: Array<{ id: AppView; label: string; icon: ComponentType<IconProps> }> = [
   { id: "chats", label: "Chats", icon: ChatsCircleIcon },
@@ -94,6 +95,21 @@ export function NavRail({
             {expanded && <span className="truncate">{label}</span>}
           </button>
         ))}
+      </div>
+
+      {/* Host system stats, just above the host / account button */}
+      <div className="shrink-0 px-2 pb-2">
+        <button
+          type="button"
+          onClick={() => onChangeView("system")}
+          title={expanded ? undefined : "System"}
+          aria-label="System"
+          aria-current={view === "system" ? "page" : undefined}
+          className={rowClass(view === "system")}
+        >
+          <GaugeIcon size={18} weight={view === "system" ? "fill" : "regular"} className="shrink-0" />
+          {expanded && <span className="truncate">System</span>}
+        </button>
       </div>
 
       {/* Operator account */}

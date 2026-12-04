@@ -1,6 +1,10 @@
 import { appendProfile, createHttpTransport, createRawTransport, HermesApiError } from "./http";
 import type {
+  ActionStatus,
   AuthMeResponse,
+  HubActionResponse,
+  SkillHubListing,
+  SkillHubPreview,
   BotProfile,
   ConnectionConfig,
   CreateBotPayload,
@@ -19,12 +23,15 @@ import type {
   SkillContent,
   SkillInfo,
   StatusResponse,
+  SystemStats,
 } from "./types";
 
 export { HermesApiError };
 
 export interface HermesRestApi {
   getStatus(): Promise<StatusResponse>;
+  /** Host CPU / RAM / disk / uptime. Host-wide, not per profile. */
+  getSystemStats(): Promise<SystemStats>;
   getAuthMe(): Promise<AuthMeResponse | null>;
   passwordLogin(username: string, password: string, provider?: string): Promise<{ ok: boolean }>;
   logout(): Promise<void>;
@@ -53,6 +60,17 @@ export interface HermesRestApi {
   getSkillContent(name: string, profile?: string): Promise<SkillContent>;
   createSkill(skill: { name: string; content: string; category?: string }, profile?: string): Promise<void>;
   updateSkillContent(name: string, content: string, profile?: string): Promise<void>;
+  /** Lock or unlock a skill against agent edits. */
+  lockSkill(name: string, locked: boolean, profile?: string): Promise<void>;
+
+  /** Featured hub skills, before any search. */
+  getSkillHubFeatured(profile?: string): Promise<SkillHubListing>;
+  searchSkillHub(query: string, profile?: string): Promise<SkillHubListing>;
+  previewSkillFromHub(identifier: string): Promise<SkillHubPreview>;
+  /** Starts a background install. Poll `getActionStatus(result.name)` for the outcome. */
+  installSkillFromHub(identifier: string, profile?: string): Promise<HubActionResponse>;
+  uninstallSkillFromHub(name: string, profile?: string): Promise<HubActionResponse>;
+  getActionStatus(name: string): Promise<ActionStatus>;
 
   getMcpServers(profile?: string): Promise<McpServerInfo[]>;
   toggleMcpServer(name: string, enabled: boolean, profile?: string): Promise<void>;
@@ -86,6 +104,7 @@ export function createLiveRestClient(
 
   return {
     getStatus: () => req<StatusResponse>("/api/status"),
+    getSystemStats: () => req<SystemStats>("/api/system/stats"),
 
     async getAuthMe() {
       try {
@@ -216,6 +235,45 @@ export function createLiveRestClient(
         body: JSON.stringify({ name, content, profile: profile && profile !== "default" ? profile : undefined }),
       });
     },
+
+    async lockSkill(name, locked, profile) {
+      await req("/api/skills/lock", {
+        method: "PUT",
+        body: JSON.stringify({ name, locked, profile: profile && profile !== "default" ? profile : undefined }),
+      });
+    },
+
+    // Skills Hub (hermes_cli/web_routers/skills.py `hub_router`). Install state is per profile.
+    async getSkillHubFeatured(profile) {
+      const r = await req<{ featured?: SkillHubListing["results"]; installed?: SkillHubListing["installed"] }>(
+        appendProfile("/api/skills/hub/sources", profile),
+      );
+      return { results: r.featured ?? [], installed: r.installed ?? {} };
+    },
+
+    async searchSkillHub(query, profile) {
+      const qs = new URLSearchParams({ q: query, source: "all", limit: "30" });
+      if (profile && profile !== "default") qs.set("profile", profile);
+      const r = await req<Partial<SkillHubListing>>(`/api/skills/hub/search?${qs.toString()}`);
+      return { results: r.results ?? [], installed: r.installed ?? {}, timed_out: r.timed_out ?? [] };
+    },
+
+    previewSkillFromHub: (identifier) =>
+      req(`/api/skills/hub/preview?${new URLSearchParams({ identifier }).toString()}`),
+
+    installSkillFromHub: (identifier, profile) =>
+      req("/api/skills/hub/install", {
+        method: "POST",
+        body: JSON.stringify({ identifier, profile: profile && profile !== "default" ? profile : undefined }),
+      }),
+
+    uninstallSkillFromHub: (name, profile) =>
+      req("/api/skills/hub/uninstall", {
+        method: "POST",
+        body: JSON.stringify({ name, profile: profile && profile !== "default" ? profile : undefined }),
+      }),
+
+    getActionStatus: (name) => req(`/api/actions/${enc(name)}/status?lines=60`),
 
     async getMcpServers(profile) {
       const r = await req<{ servers?: McpServerInfo[] } | McpServerInfo[]>(

@@ -6,6 +6,8 @@ import { BotInfoCard } from "./BotInfoCard";
 import { MemorySection } from "./MemorySection";
 import { PersonaSection } from "./PersonaSection";
 import { RoutineRow } from "./RoutineRow";
+import { SkillsSection } from "./SkillsSection";
+import { useBotSkills } from "@/hooks/useBotSkills";
 
 interface BotInspectorProps {
   open: boolean;
@@ -25,6 +27,9 @@ interface BotInspectorProps {
   /** Bumped after SOUL.md is saved so the preview reloads. */
   soulVersion: number;
   onEditPersona: () => void;
+  sessionModel?: { provider: string; model: string } | null;
+  onSwitchModel?: (provider: string, model: string) => Promise<{ ok: boolean; output?: string }>;
+  hasSession?: boolean;
 }
 
 export function BotInspector({
@@ -44,7 +49,16 @@ export function BotInspector({
   onOpenRoutines,
   soulVersion,
   onEditPersona,
+  sessionModel,
+  onSwitchModel,
+  hasSession,
 }: BotInspectorProps) {
+  // One list for the info card and the Skills section, so both show the same numbers.
+  const skillsState = useBotSkills(bot?.name ?? null, open);
+  const skillStats = skillsState.loaded
+    ? { enabled: skillsState.skills.filter((s) => s.enabled).length, total: skillsState.skills.length }
+    : null;
+
   return (
     // Outer shell animates width (same feel as NavRail); inner aside keeps a fixed width so content does not reflow.
     <div
@@ -100,10 +114,16 @@ export function BotInspector({
             avatarState={avatarState}
             onEditBot={onOpenSettings}
             onOpenSkills={onOpenSkills}
+            skillStats={skillStats}
+            sessionModel={sessionModel}
+            onSwitchModel={onSwitchModel}
+            hasSession={hasSession}
           />
         )}
 
         {bot && <PersonaSection botName={bot.name} version={soulVersion} onEdit={onEditPersona} />}
+
+        {bot && <SkillsSection state={skillsState} onManage={onOpenSkills} />}
 
         {bot && <MemorySection botName={bot.name} profilePath={bot.path} />}
 

@@ -10,10 +10,10 @@ import { formatBotName } from "@/lib/format";
 import { AvatarPicker } from "@/components/avatar/AvatarPicker";
 import { ModalFrame } from "@/components/ui/Ui";
 import { ConfigTab } from "./ConfigTab";
-import { ModelsTab } from "./ModelsTab";
 import { PersonaTab } from "./PersonaTab";
 
-export type BotSettingsTab = "avatar" | "persona" | "model" | "config";
+// Model switching lives in ModelPickerPopover (chat composer + inspector card).
+export type BotSettingsTab = "avatar" | "persona" | "config";
 type TabId = BotSettingsTab;
 
 export function BotSettingsModal({
@@ -64,7 +64,6 @@ export function BotSettingsModal({
           [
             { id: "avatar", label: "Avatar" },
             { id: "persona", label: "Persona" },
-            { id: "model", label: "Model" },
             { id: "config", label: "config.yaml" },
           ] as const
         ).map((t) => (
@@ -104,7 +103,6 @@ export function BotSettingsModal({
           <AvatarPicker botName={bot.name} value={pref} onChange={updateAvatar} />
         </div>
       )}
-      {tab === "model" && <ModelsTab profile={bot.name} />}
       {tab === "config" && <ConfigTab profile={bot.name} />}
     </ModalFrame>
   );

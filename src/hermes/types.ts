@@ -45,6 +45,33 @@ export interface StatusResponse {
   gateway_state: string | null;
 }
 
+/**
+ * Host + process stats from `GET /api/system/stats` (hermes_cli/web_routers/status.py,
+ * mirrors `SystemStats` in web/src/lib/api.ts). Optional fields need psutil on the host.
+ * Host-wide: the route takes no `?profile=`.
+ */
+export interface SystemStats {
+  os: string;
+  os_release: string;
+  os_version: string;
+  platform: string;
+  arch: string;
+  hostname: string;
+  python_version: string;
+  python_impl: string;
+  hermes_version: string;
+  cpu_count: number | null;
+  psutil: boolean;
+  cpu_percent?: number;
+  load_avg?: number[];
+  uptime_seconds?: number;
+  memory?: { total: number; available: number; used: number; percent: number };
+  /** Disk that holds the Hermes home folder. */
+  disk?: { total: number; used: number; free: number; percent: number };
+  /** The Hermes server process. `create_time` is epoch seconds. */
+  process?: { pid: number; rss: number; create_time: number; num_threads: number };
+}
+
 export interface BotSessionSummary {
   id: string;
   resolved_id?: string;
@@ -157,12 +184,66 @@ export interface ModelAssignmentResponse {
   confirm_message?: string;
 }
 
+/** Where a skill comes from (hermes_cli/web_routers/skills.py `get_skills`). */
+export type SkillProvenance = "hub" | "bundled" | "external" | "agent";
+
 export interface SkillInfo {
   name: string;
   description: string;
   category: string;
   enabled: boolean;
+  /** Locked against agent edits (`hermes curator lock`). The user can still edit it. */
   locked?: boolean;
+  /** "external" = mounted from `skills.external_dirs`, so other bots may share it. */
+  provenance?: SkillProvenance;
+  usage?: number;
+}
+
+/** One Skills Hub row (web/src/lib/api.ts `SkillHubResult`). */
+export interface SkillHubResult {
+  name: string;
+  description: string;
+  source: string;
+  identifier: string;
+  trust_level: string;
+  repo?: string | null;
+  tags?: string[];
+}
+
+export interface SkillHubInstalledEntry {
+  name: string | null;
+  trust_level: string | null;
+  scan_verdict: string | null;
+}
+
+/** Search (`/api/skills/hub/search`) or featured list (`/api/skills/hub/sources`). */
+export interface SkillHubListing {
+  results: SkillHubResult[];
+  /** identifier → lock entry, for skills this bot already installed. */
+  installed: Record<string, SkillHubInstalledEntry>;
+  timed_out?: string[];
+}
+
+export interface SkillHubPreview extends SkillHubResult {
+  skill_md: string;
+}
+
+/** Hub install/uninstall spawn a background `hermes skills …` process. `name` is the action name. */
+export interface HubActionResponse {
+  ok: boolean;
+  name: string;
+  pid?: number | null;
+  error?: string;
+  message?: string;
+}
+
+/** `GET /api/actions/{name}/status`. */
+export interface ActionStatus {
+  name: string;
+  running: boolean;
+  exit_code: number | null;
+  lines: string[];
+  pid?: number | null;
 }
 
 export interface SkillContent {

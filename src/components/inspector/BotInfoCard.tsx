@@ -1,4 +1,5 @@
-import { CpuIcon, SparkleIcon } from "@phosphor-icons/react";
+import { SparkleIcon } from "@phosphor-icons/react";
+import { ModelPickerPopover } from "@/components/chat/ModelPickerPopover";
 import clsx from "clsx";
 import type { BotLiveState } from "@/hermes/rpcTypes";
 import type { BotProfile } from "@/hermes/types";
@@ -10,6 +11,15 @@ interface BotInfoCardProps {
   avatarState: BotLiveState;
   onEditBot: () => void;
   onOpenSkills: () => void;
+  /**
+   * Live numbers from `/api/skills`. Preferred over `bot.skill_count`, which counts every
+   * SKILL.md on disk and is cached up to 10 min (hermes_cli/profiles.py `_count_skills`).
+   */
+  skillStats?: { enabled: number; total: number } | null;
+  /** Chat-only model override, same props as the composer's model picker. */
+  sessionModel?: { provider: string; model: string } | null;
+  onSwitchModel?: (provider: string, model: string) => Promise<{ ok: boolean; output?: string }>;
+  hasSession?: boolean;
 }
 
 const STATE_BADGE: Record<BotLiveState, { label: string; dot: string }> = {
@@ -21,7 +31,16 @@ const STATE_BADGE: Record<BotLiveState, { label: string; dot: string }> = {
   done: { label: "Done", dot: "bg-ok" },
 };
 
-export function BotInfoCard({ bot, avatarState, onEditBot, onOpenSkills }: BotInfoCardProps) {
+export function BotInfoCard({
+  bot,
+  avatarState,
+  onEditBot,
+  onOpenSkills,
+  skillStats,
+  sessionModel,
+  onSwitchModel,
+  hasSession,
+}: BotInfoCardProps) {
   const badge = STATE_BADGE[avatarState];
 
   return (
@@ -64,25 +83,26 @@ export function BotInfoCard({ bot, avatarState, onEditBot, onOpenSkills }: BotIn
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#f0f0f3] pt-3">
-        <button
-          type="button"
-          onClick={onEditBot}
-          className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-surface-subtle px-2 py-1 font-mono text-[11px] text-[#3a3a44] transition-colors hover:bg-line cursor-pointer"
-        >
-          <CpuIcon size={12} className="shrink-0 text-ink-muted" />
-          <span className="truncate">
-            {bot.model || "default model"}
-          </span>
-        </button>
-        {typeof bot.skill_count === "number" && (
+        {/* Same picker as the chat composer, so both places switch models the same way. */}
+        <ModelPickerPopover
+          variant="chip"
+          profile={bot.name}
+          currentModel={sessionModel?.model ?? bot.model}
+          currentProvider={sessionModel?.provider ?? bot.provider}
+          onSwitchSession={onSwitchModel}
+          hasSession={hasSession}
+        />
+        {(skillStats || typeof bot.skill_count === "number") && (
           <button
             type="button"
             onClick={onOpenSkills}
-            title="Open Plugins & Skills"
+            title={skillStats
+              ? `${skillStats.enabled} enabled of ${skillStats.total} skills · open Plugins & Skills`
+              : "Open Plugins & Skills"}
             className="inline-flex items-center gap-1 rounded-lg bg-surface-subtle px-2 py-1 text-[11px] text-[#64646f] tabular transition-colors hover:bg-line cursor-pointer"
           >
             <SparkleIcon size={11} className="text-ink-muted" />
-            {bot.skill_count} skills
+            {skillStats ? `${skillStats.enabled}/${skillStats.total}` : bot.skill_count} skills
           </button>
         )}
       </div>

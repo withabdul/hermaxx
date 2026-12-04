@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import {
   CaretUpDownIcon,
   CheckIcon,
+  CpuIcon,
   MagnifyingGlassIcon,
   SpinnerGapIcon,
 } from "@phosphor-icons/react";
@@ -25,7 +26,14 @@ interface ModelPickerPopoverProps {
   onSwitchSession?: (provider: string, model: string) => Promise<{ ok: boolean; output?: string }>;
   /** True when a chat exists, so "This chat" can be picked. */
   hasSession?: boolean;
+  /**
+   * `composer`: pill in the chat input, panel opens above.
+   * `chip`: tag in the inspector card, panel opens below with fixed position (escapes the scroll container).
+   */
+  variant?: "composer" | "chip";
 }
+
+const PANEL_W = 320;
 
 export function ModelPickerPopover({
   profile,
@@ -34,7 +42,10 @@ export function ModelPickerPopover({
   disabled,
   onSwitchSession,
   hasSession = false,
+  variant = "composer",
 }: ModelPickerPopoverProps) {
+  const isChip = variant === "chip";
+  const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(null);
   const { rest, proxyReady, authNeeded, refreshRoster, pushToast } = useHermes();
 
   const [open, setOpen] = useState(false);
@@ -125,13 +136,34 @@ export function ModelPickerPopover({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
+    // A fixed panel does not follow its scrolling parent, so close it on outside scroll.
+    const onScroll = (e: Event) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
     window.addEventListener("mousedown", onDown);
     window.addEventListener("keydown", onKey);
+    if (isChip) {
+      window.addEventListener("scroll", onScroll, true);
+      window.addEventListener("resize", onScroll);
+    }
     return () => {
       window.removeEventListener("mousedown", onDown);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onScroll);
     };
-  }, [open]);
+  }, [isChip, open]);
+
+  const toggleOpen = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    if (isChip && !open) {
+      const r = e.currentTarget.getBoundingClientRect();
+      setAnchor({
+        top: r.bottom + 6,
+        left: Math.max(12, Math.min(r.left, window.innerWidth - PANEL_W - 12)),
+      });
+    }
+    setOpen((v) => !v);
+  };
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -240,19 +272,22 @@ export function ModelPickerPopover({
   const effortTag = effortMeta(effort).short;
 
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <div ref={rootRef} className={clsx("relative", isChip ? "min-w-0 max-w-full" : "shrink-0")}>
       <button
         type="button"
         disabled={disabled || !profile}
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggleOpen}
         title={`${active.provider ? `${active.provider}/` : ""}${label} · effort: ${effortMeta(effort).label}`}
         className={clsx(
-          "inline-flex h-8 max-w-56 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 cursor-pointer",
-          open
-            ? "bg-surface-soft text-ink"
-            : "text-ink-muted hover:bg-surface-soft hover:text-ink",
+          isChip
+            ? "inline-flex max-w-full items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-[11px] text-[#3a3a44] transition-colors disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+            : "inline-flex h-8 max-w-56 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 cursor-pointer",
+          isChip
+            ? open ? "bg-line" : "bg-surface-subtle hover:bg-line"
+            : open ? "bg-surface-soft text-ink" : "text-ink-muted hover:bg-surface-soft hover:text-ink",
         )}
       >
+        {isChip && <CpuIcon size={12} className="shrink-0 text-ink-muted" />}
         <span className="truncate font-mono text-[11px]">{label}</span>
         <span className="shrink-0 font-mono text-[10px] text-ink-subtle">
           · {effortTag}
@@ -261,7 +296,13 @@ export function ModelPickerPopover({
       </button>
 
       {open && (
-        <div className="animate-modal absolute bottom-12 right-0 z-30 flex w-80 flex-col overflow-hidden rounded-2xl border border-line-mid bg-white shadow-[0_18px_48px_-14px_rgba(0,0,0,0.2)]">
+        <div
+          style={isChip && anchor ? { top: anchor.top, left: anchor.left } : undefined}
+          className={clsx(
+            "animate-modal z-30 flex w-80 flex-col overflow-hidden rounded-2xl border border-line-mid bg-white shadow-[0_18px_48px_-14px_rgba(0,0,0,0.2)]",
+            isChip ? "fixed" : "absolute bottom-12 right-0",
+          )}
+        >
           <div className="flex items-center gap-2 border-b border-line-soft p-2.5">
             <div className="relative flex-1">
               <MagnifyingGlassIcon

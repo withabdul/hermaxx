@@ -65,6 +65,29 @@ export function formatDuration(seconds: number | null | undefined): string {
   return seconds < 1 ? `${Math.round(seconds * 1000)}ms` : `${seconds.toFixed(1)}s`;
 }
 
+/** Bytes as B / KB / MB / GB / TB (base 1024). Empty for null. */
+export function formatBytes(bytes: number | null | undefined): string {
+  if (bytes == null) return "";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let v = bytes;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+/** Long spans like uptime: "6d 3h 12m", "3h 12m", "12m". */
+export function formatUptime(seconds: number): string {
+  const d = Math.floor(seconds / 86400);
+  const h = Math.floor((seconds % 86400) / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
 export function extractMessageText(content: SessionMessage["content"]): string {
   if (!content) return "";
   if (typeof content === "string") return content;

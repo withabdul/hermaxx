@@ -1,15 +1,95 @@
 import type { DemoStore } from "./demoData";
 import type { HermesRestApi } from "./rest";
-import type { BotProfile, CronJob } from "./types";
+import type { BotProfile, CronJob, SkillHubResult } from "./types";
 
 const wait = (ms = 70) => new Promise((r) => setTimeout(r, ms));
+
+const DEMO_HUB: SkillHubResult[] = [
+  { name: "pdf-extract", description: "Pull text, tables, and images out of PDF files.", source: "official", identifier: "official/documents/pdf-extract", trust_level: "builtin", repo: null, tags: ["pdf", "documents"] },
+  { name: "git-changelog", description: "Write a changelog from git history between two tags.", source: "official", identifier: "official/software-development/git-changelog", trust_level: "builtin", repo: null, tags: ["git", "release"] },
+  { name: "seo-audit", description: "Check a web page for common SEO problems.", source: "github", identifier: "github/acme/skills/seo-audit", trust_level: "community", repo: "acme/skills", tags: ["web", "marketing"] },
+  { name: "csv-insights", description: "Summarize a CSV file and suggest charts.", source: "skills.sh", identifier: "skills.sh/data/csv-insights", trust_level: "community", repo: null, tags: ["data", "csv"] },
+];
+
+const hubSkillMd = (h: SkillHubResult) =>
+  `---\nname: ${h.name}\ndescription: ${h.description}\n---\n\n# ${h.name}\n\n${h.description}\n`;
 
 export function createDemoRest(store: DemoStore): HermesRestApi {
   const findBot = (profile?: string) =>
     store.bots.find((b) => b.name === (profile || "default")) ?? store.bots[0];
   const demoSouls = new Map<string, string>();
 
+  // Skills live under each profile's HERMES_HOME (hermes_constants.py `get_skills_dir`),
+  // so the demo keeps one list per bot, seeded from the shared demo set.
+  type DemoSkill = DemoStore["skills"][number];
+  const demoSkills = new Map<string, DemoSkill[]>();
+  const skillsRoot = (profile?: string) =>
+    !profile || profile === "default" ? "~/.hermes/skills" : `~/.hermes/profiles/${profile}/skills`;
+  const skillsOf = (profile?: string): DemoSkill[] => {
+    const key = profile || "default";
+    let list = demoSkills.get(key);
+    if (!list) {
+      list = store.skills.map((s) => ({ ...s, path: s.path.replace("~/.hermes/skills", skillsRoot(key)) }));
+      demoSkills.set(key, list);
+    }
+    return list;
+  };
+  const hubInstalled = (profile?: string) => {
+    const names = new Set(skillsOf(profile).filter((s) => s.provenance === "hub").map((s) => s.name));
+    return Object.fromEntries(
+      DEMO_HUB.filter((h) => names.has(h.name))
+        .map((h) => [h.identifier, { name: h.name, trust_level: h.trust_level, scan_verdict: "safe" }]),
+    );
+  };
+  const demoActions = new Map<string, string[]>();
+
+  // Fake host stats that drift a little on each poll.
+  const demoBoot = Date.now() - 6 * 86400_000 - 3 * 3600_000;
+  const demoProcStart = Math.floor((Date.now() - 5 * 3600_000) / 1000);
+  let demoCpu = 18;
+  let demoMemUsed = 5.4 * 1024 ** 3;
+  const drift = (v: number, step: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, v + (Math.random() - 0.5) * 2 * step));
+
   return {
+    async getSystemStats() {
+      await wait();
+      demoCpu = drift(demoCpu, 6, 3, 85);
+      demoMemUsed = drift(demoMemUsed, 0.15 * 1024 ** 3, 3 * 1024 ** 3, 7 * 1024 ** 3);
+      const memTotal = 8 * 1024 ** 3;
+      const diskTotal = 80 * 1024 ** 3;
+      const diskUsed = 31.7 * 1024 ** 3;
+      return {
+        os: "Linux",
+        os_release: "6.8.0-45-generic",
+        os_version: "#45-Ubuntu SMP PREEMPT_DYNAMIC",
+        platform: "Linux-6.8.0-45-generic-x86_64-with-glibc2.39",
+        arch: "x86_64",
+        hostname: "demo-vps",
+        python_version: "3.12.3",
+        python_impl: "CPython",
+        hermes_version: "0.23.5-demo",
+        cpu_count: 4,
+        psutil: true,
+        cpu_percent: Math.round(demoCpu * 10) / 10,
+        load_avg: [demoCpu / 25, demoCpu / 28, demoCpu / 32].map((n) => Math.round(n * 100) / 100),
+        uptime_seconds: Math.floor((Date.now() - demoBoot) / 1000),
+        memory: {
+          total: memTotal,
+          used: Math.round(demoMemUsed),
+          available: Math.round(memTotal - demoMemUsed),
+          percent: Math.round((demoMemUsed / memTotal) * 1000) / 10,
+        },
+        disk: {
+          total: diskTotal,
+          used: diskUsed,
+          free: diskTotal - diskUsed,
+          percent: Math.round((diskUsed / diskTotal) * 1000) / 10,
+        },
+        process: { pid: 1842, rss: 312 * 1024 ** 2, create_time: demoProcStart, num_threads: 23 },
+      };
+    },
+
     async getStatus() {
       return {
         version: "0.23.5-demo",
@@ -137,24 +217,71 @@ export function createDemoRest(store: DemoStore): HermesRestApi {
     async saveConfigRaw(yaml, profile) {
       store.configYaml[profile || "default"] = yaml;
     },
-    async getSkills() {
-      return store.skills.map(({ name, description, category, enabled }) => ({ name, description, category, enabled }));
+    async getSkills(profile) {
+      await wait(60);
+      return skillsOf(profile).map(({ content: _c, path: _p, ...info }) => ({ ...info }));
     },
-    async toggleSkill(name, enabled) {
-      const s = store.skills.find((x) => x.name === name);
+    async toggleSkill(name, enabled, profile) {
+      const s = skillsOf(profile).find((x) => x.name === name);
       if (s) s.enabled = enabled;
     },
-    async getSkillContent(name) {
-      const s = store.skills.find((x) => x.name === name);
+    async getSkillContent(name, profile) {
+      const s = skillsOf(profile).find((x) => x.name === name);
       if (!s) throw new Error(`Skill not found: ${name}`);
       return { name: s.name, content: s.content, path: s.path };
     },
-    async createSkill(skill) {
-      store.skills.unshift({ name: skill.name, description: "Custom skill", category: skill.category || "custom", enabled: true, content: skill.content, path: `~/.hermes/skills/${skill.name}/SKILL.md` });
+    async createSkill(skill, profile) {
+      skillsOf(profile).unshift({ name: skill.name, description: "Custom skill", category: skill.category || "custom", enabled: true, provenance: "agent", content: skill.content, path: `${skillsRoot(profile)}/${skill.name}/SKILL.md` });
     },
-    async updateSkillContent(name, content) {
-      const s = store.skills.find((x) => x.name === name);
+    async updateSkillContent(name, content, profile) {
+      const s = skillsOf(profile).find((x) => x.name === name);
       if (s) s.content = content;
+    },
+    async lockSkill(name, locked, profile) {
+      const s = skillsOf(profile).find((x) => x.name === name);
+      if (!s) throw new Error(`Skill '${name}' not found.`);
+      s.locked = locked;
+    },
+    async getSkillHubFeatured(profile) {
+      await wait(120);
+      return { results: structuredClone(DEMO_HUB), installed: hubInstalled(profile) };
+    },
+    async searchSkillHub(query, profile) {
+      await wait(250);
+      const q = query.trim().toLowerCase();
+      const results = DEMO_HUB.filter((h) =>
+        [h.name, h.description, ...(h.tags ?? [])].some((t) => t.toLowerCase().includes(q)));
+      return { results: structuredClone(results), installed: hubInstalled(profile), timed_out: [] };
+    },
+    async previewSkillFromHub(identifier) {
+      await wait(120);
+      const h = DEMO_HUB.find((x) => x.identifier === identifier);
+      if (!h) throw new Error(`Not found in hub: ${identifier}`);
+      return { ...structuredClone(h), skill_md: hubSkillMd(h) };
+    },
+    async installSkillFromHub(identifier, profile) {
+      const h = DEMO_HUB.find((x) => x.identifier === identifier);
+      if (!h) throw new Error(`Not found in hub: ${identifier}`);
+      const list = skillsOf(profile);
+      if (!list.some((s) => s.name === h.name)) {
+        list.unshift({ name: h.name, description: h.description, category: h.identifier.split("/")[1] ?? "general", enabled: true, provenance: "hub", content: hubSkillMd(h), path: `${skillsRoot(profile)}/${h.name}/SKILL.md` });
+      }
+      const name = `skills-install-${h.name}`;
+      demoActions.set(name, [`Installed '${h.name}' into ${profile || "default"}.`]);
+      return { ok: true, name, pid: null };
+    },
+    async uninstallSkillFromHub(name, profile) {
+      const list = skillsOf(profile);
+      const i = list.findIndex((s) => s.name === name && s.provenance === "hub");
+      if (i < 0) throw new Error(`'${name}' is not a hub-installed skill.`);
+      list.splice(i, 1);
+      const action = `skills-uninstall-${name}`;
+      demoActions.set(action, [`Uninstalled '${name}'.`]);
+      return { ok: true, name: action, pid: null };
+    },
+    async getActionStatus(name) {
+      await wait(400);
+      return { name, running: false, exit_code: 0, lines: demoActions.get(name) ?? [] };
     },
     async getMcpServers() {
       return structuredClone(store.mcp);

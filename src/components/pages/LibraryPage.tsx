@@ -16,7 +16,7 @@ import clsx from "clsx";
 import { useHermes } from "@/context/HermesContext";
 import type { ManagedFileEntry, ManagedFilesResponse } from "@/hermes/types";
 import { useBotWorkspaces, type Workspace } from "@/hooks/useBotWorkspaces";
-import { formatBotName, formatRosterTime } from "@/lib/format";
+import { formatBotName, formatBytes, formatRosterTime } from "@/lib/format";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
 import { PageShell } from "./PageShell";
 
@@ -28,13 +28,6 @@ function isImage(e: ManagedFileEntry) {
 }
 function isText(e: ManagedFileEntry) {
   return Boolean(e.mime_type?.startsWith("text/")) || TEXT_EXT.test(e.name);
-}
-
-function formatSize(bytes: number | null): string {
-  if (bytes == null) return "";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
 function EntryIcon({ entry }: { entry: ManagedFileEntry }) {
@@ -283,7 +276,7 @@ export function LibraryPage() {
                       <EntryIcon entry={entry} />
                       <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{entry.name}</span>
                       <span className="w-20 shrink-0 text-right text-xs text-ink-faint tabular">
-                        {entry.is_directory ? "" : formatSize(entry.size)}
+                        {entry.is_directory ? "" : formatBytes(entry.size)}
                       </span>
                       <span className="w-24 shrink-0 text-right text-xs text-ink-faint">
                         {entry.mtime ? formatRosterTime(entry.mtime * 1000) : ""}
@@ -354,7 +347,7 @@ export function LibraryPage() {
                 <div className="py-14 text-center text-[12.5px] text-ink-muted">
                   No preview for this file type.
                   <br />
-                  {formatSize(preview.entry.size)}
+                  {formatBytes(preview.entry.size)}
                 </div>
               )}
               {preview.kind === "error" && (

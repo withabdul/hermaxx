@@ -74,7 +74,7 @@ Only the Bun proxy supports a **dynamic target**: when `HERMAXX_ALLOW_DYNAMIC_TA
 
 ### UI
 
-`src/App.tsx` holds view state and wires the three-column chat layout: `BotSidebar` | `ChatPane` | `BotInspector`, plus modals. Components are grouped by area in `src/components/` (`chat`, `sidebar`, `inspector`, `modals`, `pages`, `nav`, `ui`, `avatar`). Shared primitives are in `components/ui/`. The visual style is light and iMessage-like; use the `@theme` color tokens (`ink`, `line`, `surface-*`, `imsg-blue`) instead of raw hex values.
+`src/App.tsx` holds view state and wires the three-column chat layout: `BotSidebar` | `ChatPane` | `BotInspector`, plus modals. Components are grouped by area in `src/components/` (`chat`, `sidebar`, `inspector`, `modals`, `pages`, `nav`, `ui`, `avatar`, `system`). Shared primitives are in `components/ui/`. The visual style is light and iMessage-like; use the `@theme` color tokens (`ink`, `line`, `surface-*`, `imsg-blue`) instead of raw hex values.
 
 ## Environment
 

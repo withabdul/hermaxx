@@ -17,7 +17,10 @@ interface PinnedBotsProps {
   onContextMenu: (bot: BotProfile, point: { x: number; y: number }) => void;
 }
 
-/** iMessage-style pinned grid: big avatars, three per row, above the bot list. */
+/**
+ * iMessage-style pinned grid: big avatars, three per row, above the bot list.
+ * A row that is not full is centered (1 pin sits in the middle, like iMessage).
+ */
 export function PinnedBots({
   bots,
   activeBotName,
@@ -28,7 +31,7 @@ export function PinnedBots({
   onContextMenu,
 }: PinnedBotsProps) {
   return (
-    <div className="grid grid-cols-3 gap-x-1 gap-y-1.5 px-1 pb-2 pt-1">
+    <div className="flex flex-wrap justify-center gap-x-1 gap-y-1.5 px-1 pb-2 pt-1">
       {bots.map((bot) => {
         const selected = bot.name === activeBotName;
         return (
@@ -84,7 +87,8 @@ function PinnedTile({
       title={label}
       aria-pressed={selected}
       className={clsx(
-        "animate-modal group relative flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 pb-2 pt-3 transition-colors duration-150 cursor-pointer",
+        // Width = one third of the row minus its two 0.25rem gaps, same size as the old 3-col grid.
+        "animate-modal group relative flex w-[calc((100%-0.5rem)/3)] min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 pb-2 pt-3 transition-colors duration-150 cursor-pointer",
         selected ? "bg-[#e5e5ea]" : highlighted ? "bg-line-soft" : "hover:bg-line-soft",
       )}
     >
