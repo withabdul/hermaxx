@@ -15,6 +15,14 @@ Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients l
   - **Composer**: per-chat model picker, reasoning effort slider, and a context meter (how full the context window is) with a "start fresh" action (`Ctrl/⌘+Shift+K`).
   - **Header**: click the bot notch to show or hide the inspector.
   - **Inspector**: bot info, persona (`SOUL.md`) preview, the bot's skills with quick on/off switches, read-only memory (`MEMORY.md` / `USER.md`), and the bot's routines.
+  - **Bot-to-bot messages**: when a bot uses the `message_agent` tool, the chat shows a card with the target bots, the message, and the delivery status. Tap a target to open that bot's chat.
+- **Group Chats** — Hermes hosted rooms (`groups.*` RPC). Create a group from 2 or more bots, then chat with all of them in one thread.
+  - **Mentions**: type `@` to pick a bot, or `@everyone` for all. A reply to a bot message stays in its thread and mentions that bot.
+  - **Routing**: choose who answers a message without a mention: everyone, a lead bot, or auto (a quick model call picks).
+  - **Live**: updates on the gateway's `groups.changed` event, with a polling backstop. Shows which bots are working, routing notes, and a Continue button when a bot discussion hits its round limit.
+  - **Control**: stop all work, retry a failed task, and approve or deny a member's command.
+  - **Files**: attach files to a message and download files from the room.
+  - **Settings** (in the inspector): rename, purpose, shared notes (4 KB max), routing, and disband.
 - **Mobile layout** — below 1024 px: a floating glass tab bar (Chats, Library, Skills, Routines, System); an iMessage-style chat list that opens each chat full screen (back button and the system back gesture return to the list); the inspector opens as a bottom sheet. Safe-area insets are respected.
 - **Bot settings** — avatar, persona editor (`Ctrl/⌘+S`), and raw `config.yaml` editor.
 - **Library** — browse, preview, and download the files that bots create in their workspaces.
