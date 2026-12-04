@@ -24,6 +24,14 @@ export function useBotSkills(profile: string | null, enabled = true) {
   const [hubOps, setHubOps] = useState<HubOp[]>([]);
   const profileRef = useRef(profile);
   profileRef.current = profile;
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const load = useCallback(async (quiet = false) => {
     if (!profile) return;
@@ -31,14 +39,14 @@ export function useBotSkills(profile: string | null, enabled = true) {
     setError(null);
     try {
       const list = await rest.getSkills(profile);
-      if (profileRef.current !== profile) return;
+      if (!mountedRef.current || profileRef.current !== profile) return;
       setSkills(list);
       setLoaded(true);
     } catch (e) {
-      if (profileRef.current !== profile) return;
+      if (!mountedRef.current || profileRef.current !== profile) return;
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      if (profileRef.current === profile) setLoading(false);
+      if (mountedRef.current && profileRef.current === profile) setLoading(false);
     }
   }, [profile, rest]);
 
@@ -82,11 +90,13 @@ export function useBotSkills(profile: string | null, enabled = true) {
   }, [profile, pushToast, rest]);
 
   /** Wait for a background hub action, then reload. Resolves true on exit code 0. */
-  const waitForAction = useCallback(async (action: string): Promise<{ ok: boolean; lines: string[] }> => {
+  const waitForAction = useCallback(async (action: string): Promise<{ ok: boolean; lines: string[]; cancelled?: boolean }> => {
     const started = Date.now();
     for (;;) {
       await new Promise((r) => setTimeout(r, POLL_MS));
+      if (!mountedRef.current) return { ok: false, lines: [], cancelled: true };
       const st = await rest.getActionStatus(action);
+      if (!mountedRef.current) return { ok: false, lines: [], cancelled: true };
       if (!st.running) return { ok: st.exit_code === 0, lines: st.lines ?? [] };
       if (Date.now() - started > POLL_LIMIT_MS) return { ok: false, lines: ["Still running after 5 minutes."] };
     }
@@ -99,6 +109,7 @@ export function useBotSkills(profile: string | null, enabled = true) {
       const res = await start();
       if (!res.ok) throw new Error(res.error || res.message || "Hermes refused the request");
       const out = await waitForAction(res.name);
+      if (out.cancelled) return false;
       if (out.ok) {
         pushToast({ tone: "ok", title: label, detail: botAtStart ? `Bot: ${botAtStart}` : undefined });
       } else {
@@ -106,10 +117,12 @@ export function useBotSkills(profile: string | null, enabled = true) {
       }
       return out.ok;
     } catch (e) {
-      pushToast({ tone: "err", title: `${label} failed`, detail: e instanceof Error ? e.message : String(e) });
+      if (mountedRef.current) {
+        pushToast({ tone: "err", title: `${label} failed`, detail: e instanceof Error ? e.message : String(e) });
+      }
       return false;
     } finally {
-      if (profileRef.current === botAtStart) {
+      if (mountedRef.current && profileRef.current === botAtStart) {
         setHubOps((p) => p.filter((x) => !(x.kind === op.kind && x.key === op.key)));
         void load(true);
       }

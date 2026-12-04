@@ -16,7 +16,7 @@ export function MentionMenu({ mentions, className }: { mentions: MentionState; c
         <button
           key={o.handle}
           type="button"
-          onMouseDown={(e) => e.preventDefault()}
+          onPointerDown={(e) => e.preventDefault()}
           onClick={() => mentions.insert(o.handle)}
           className={clsx(
             "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[12.5px] pointer-coarse:py-2.5 cursor-pointer",

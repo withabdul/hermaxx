@@ -42,6 +42,7 @@ export class HermesGatewayClient implements GatewayClientInterface {
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private capsTimer: ReturnType<typeof setTimeout> | null = null;
   private capsSent = false;
+  private connectSeq = 0;
 
   constructor(
     private readonly getConfig: () => ConnectionConfig,
@@ -148,6 +149,7 @@ export class HermesGatewayClient implements GatewayClientInterface {
     }
 
     if (this.ws) this.teardownSocket();
+    const seq = ++this.connectSeq;
     this.activeProfile = targetProfile;
     this.shouldReconnect = true;
     this.capsSent = false;
@@ -157,10 +159,13 @@ export class HermesGatewayClient implements GatewayClientInterface {
     try {
       target = await this.buildUrl(targetProfile);
     } catch (e) {
+      if (seq !== this.connectSeq) return;
       const msg = e instanceof Error ? e.message : "WebSocket auth failed";
       this.setState("error", msg);
       throw e;
     }
+
+    if (seq !== this.connectSeq) return;
 
     await new Promise<void>((resolve, reject) => {
       let settled = false;
@@ -182,10 +187,12 @@ export class HermesGatewayClient implements GatewayClientInterface {
       });
 
       socket.addEventListener("message", (ev) => {
+        if (this.ws !== socket) return;
         if (typeof ev.data === "string") this.onFrame(ev.data);
       });
 
       socket.addEventListener("error", () => {
+        if (this.ws !== socket) return;
         if (!settled) {
           settled = true;
           this.setState("error", "WebSocket connection failed");
@@ -218,6 +225,7 @@ export class HermesGatewayClient implements GatewayClientInterface {
   }
 
   disconnect() {
+    this.connectSeq += 1;
     this.shouldReconnect = false;
     this.teardownSocket();
     this.setState("closed");

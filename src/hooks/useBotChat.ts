@@ -56,6 +56,13 @@ export function useBotChat(
     settleTimerRef.current = setTimeout(() => setTurnState("idle"), ms);
   }, []);
 
+  useEffect(
+    () => () => {
+      if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+    },
+    [],
+  );
+
   const patchStreaming = useCallback((fn: (m: ChatMessage) => ChatMessage) => {
     setMessages((prev) => {
       const next = [...prev];
@@ -205,9 +212,12 @@ export function useBotChat(
 
     const activeRpcId = rpcSessionRef.current;
     if (streaming && activeRpcId) {
-      await gateway.request("session.steer", { session_id: activeRpcId, text }).catch((e) =>
-        pushToast({ tone: "err", title: "Steer failed", detail: String(e) }),
-      );
+      try {
+        await gateway.request("session.steer", { session_id: activeRpcId, text });
+      } catch (e) {
+        pushToast({ tone: "err", title: "Steer failed", detail: e instanceof Error ? e.message : String(e) });
+        return;
+      }
       setMessages((p) => [...p, { id: `u_${Date.now()}`, role: "user", text, timestamp: Date.now() }]);
       return;
     }
@@ -224,10 +234,20 @@ export function useBotChat(
 
     if (!rpcId) {
       const createParams = isDraftNew ? {} : { title: "Bot Chat" };
-      const created = await gateway.request<{
-        session_id: string;
-        stored_session_id?: string;
-      }>("session.create", createParams);
+      let created: { session_id: string; stored_session_id?: string };
+      try {
+        created = await gateway.request<{
+          session_id: string;
+          stored_session_id?: string;
+        }>("session.create", createParams);
+      } catch (e) {
+        pushToast({
+          tone: "err",
+          title: "Could not start chat",
+          detail: e instanceof Error ? e.message : String(e),
+        });
+        return;
+      }
       rpcId = created.session_id;
       const storedId = created.stored_session_id || created.session_id;
       rpcSessionRef.current = rpcId;

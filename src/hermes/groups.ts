@@ -88,7 +88,7 @@ export function createGroupsApi(gateway: GatewayClientInterface) {
       eventId: string,
       payload: { text: string; attachments?: GroupAttachment[]; thread_id?: string },
     ) =>
-      call<{ event?: GroupEvent; client_event_id?: string; accepted?: boolean }>("groups.send", {
+      call<{ event?: GroupEvent; client_event_id?: string; accepted?: boolean; driver_started?: boolean }>("groups.send", {
         room_id: roomId,
         event_id: eventId,
         payload,

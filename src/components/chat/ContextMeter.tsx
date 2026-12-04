@@ -13,9 +13,9 @@ function compact(n: number): string {
 }
 
 function toneOf(percent: number) {
-  if (percent >= 90) return { stroke: "#dc2626", bar: "bg-red-600", text: "text-red-600" };
-  if (percent >= 70) return { stroke: "#d97706", bar: "bg-amber-500", text: "text-amber-600" };
-  return { stroke: "#007aff", bar: "bg-imsg-blue", text: "text-ink" };
+  if (percent >= 90) return { stroke: "stroke-red-600", bar: "bg-red-600", text: "text-red-600" };
+  if (percent >= 70) return { stroke: "stroke-amber-600", bar: "bg-amber-500", text: "text-amber-600" };
+  return { stroke: "stroke-imsg-blue", bar: "bg-imsg-blue", text: "text-ink" };
 }
 
 /** Small ring showing how full the chat's context window is, with compact / start-fresh actions. */
@@ -74,19 +74,18 @@ export function ContextMeter({
         )}
       >
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" className="-rotate-90">
-          <circle cx="9" cy="9" r={R} fill="none" stroke="#e2e2e8" strokeWidth="2.25" />
+          <circle cx="9" cy="9" r={R} fill="none" strokeWidth="2.25" className="stroke-line-mid" />
           {usage && (
             <circle
               cx="9"
               cy="9"
               r={R}
               fill="none"
-              stroke={tone.stroke}
               strokeWidth="2.25"
               strokeLinecap="round"
               strokeDasharray={C}
               strokeDashoffset={C * (1 - Math.max(percent, 2) / 100)}
-              className="transition-[stroke-dashoffset] duration-500"
+              className={clsx("transition-[stroke-dashoffset] duration-500", tone.stroke)}
             />
           )}
         </svg>

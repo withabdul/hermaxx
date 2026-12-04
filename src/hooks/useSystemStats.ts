@@ -23,28 +23,45 @@ export function useSystemStats() {
   const [cpuHistory, setCpuHistory] = useState<number[]>([]);
   const [memHistory, setMemHistory] = useState<number[]>([]);
   const inFlight = useRef(false);
+  const reqIdRef = useRef(0);
+  const aliveRef = useRef(true);
+
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
 
   const reload = useCallback(async () => {
     if (inFlight.current) return;
+    const reqId = ++reqIdRef.current;
     inFlight.current = true;
     setLoading(true);
     try {
       const s = await rest.getSystemStats();
+      if (!aliveRef.current || reqIdRef.current !== reqId) return;
       setStats(s);
       setError(null);
       setCpuHistory((p) => push(p, s.cpu_percent));
       setMemHistory((p) => push(p, s.memory?.percent));
     } catch (e) {
+      if (!aliveRef.current || reqIdRef.current !== reqId) return;
       setError(e instanceof Error ? e.message : "Could not load system stats");
     } finally {
-      inFlight.current = false;
-      setLoading(false);
+      if (reqIdRef.current === reqId) {
+        inFlight.current = false;
+        if (aliveRef.current) setLoading(false);
+      }
     }
   }, [rest]);
 
   // New backend (demo <-> live): drop the old data.
   useEffect(() => {
+    reqIdRef.current += 1;
+    inFlight.current = false;
     setStats(null);
+    setError(null);
     setCpuHistory([]);
     setMemHistory([]);
   }, [rest]);

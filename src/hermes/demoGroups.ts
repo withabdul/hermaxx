@@ -12,7 +12,7 @@ interface DemoRoom {
   room: GroupRoom;
   context: GroupContext;
   events: GroupEvent[];
-  activity: Map<string, string>;
+  activity: Map<string, { status: string; thread_id: string }>;
   rounds: Map<string, number>;
   files: Map<string, { name: string; mime: string; data_base64: string }>;
 }
@@ -30,6 +30,7 @@ const DEMO_METHODS = [
 export function createDemoGroups(store: DemoStore, emit: (ev: GatewayEvent) => void) {
   const rooms = new Map<string, DemoRoom>();
   const stopped = new Set<string>();
+  let nextAttId = 1;
 
   const changed = (roomId: string) => emit({ type: "groups.changed", payload: { room_ids: [roomId] } });
 
@@ -78,7 +79,7 @@ export function createDemoGroups(store: DemoStore, emit: (ev: GatewayEvent) => v
       if (stopped.has(roomId)) break;
       const member = r.room.members.find((m) => m.member_id === id);
       if (!member) continue;
-      r.activity.set(id, "running");
+      r.activity.set(id, { status: "running", thread_id: threadId });
       changed(roomId);
       await wait(700 + Math.random() * 600);
       r.activity.delete(id);
@@ -113,7 +114,11 @@ export function createDemoGroups(store: DemoStore, emit: (ev: GatewayEvent) => v
 
   const driverStatus = (r: DemoRoom): GroupDriverStatus => ({
     working: r.activity.size > 0,
-    member_activity: [...r.activity].map(([member_id, status]) => ({ member_id, status })),
+    member_activity: [...r.activity].map(([member_id, a]) => ({
+      member_id,
+      status: a.status,
+      thread_id: a.thread_id,
+    })),
     pending_actions: [],
     max_rounds: MAX_ROUNDS,
     max_continues: 5,
@@ -243,7 +248,7 @@ export function createDemoGroups(store: DemoStore, emit: (ev: GatewayEvent) => v
         return { approved: true, result: {} };
       case "groups.attachment.upload": {
         const r = need(params.room_id);
-        const id = `att_${Date.now()}`;
+        const id = `att_${Date.now()}_${nextAttId++}`;
         const data = String(params.data_base64 ?? "");
         r.files.set(id, { name: String(params.name), mime: String(params.mime), data_base64: data });
         return {

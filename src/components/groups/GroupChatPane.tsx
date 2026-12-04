@@ -23,37 +23,62 @@ interface GroupChatPaneProps {
   Composer: ComponentType<GroupComposerProps>;
 }
 
+function approvalPreview(action: GroupPendingAction) {
+  const reqId = (action.request_id ?? action.approval?.request_id ?? "").trim();
+  const aReq = action.approval?.request_id?.trim();
+  const aPrompt = action.approval?.prompt_id?.trim();
+  const idMismatch = (aReq && aReq !== reqId) || (aPrompt && aPrompt !== reqId);
+  const rawCmd = (action.approval?.command ?? "").trim();
+  const description = (action.approval?.description ?? "").trim();
+  const isToolLabel = /^<[^>]+>\s*\([^)]*\)$/.test(rawCmd);
+  const isPluginRule = /^<[^>]+>\s*\(plugin approval rule\)$/i.test(rawCmd);
+  const command = isToolLabel ? "" : rawCmd;
+  const reviewable = Boolean(reqId) && !idMismatch && (Boolean(command) || (isPluginRule && Boolean(description)));
+  return { command, description, reviewable };
+}
+
 function ActionCard({
   action,
   name,
   busy,
   onAct,
+  onRefresh,
 }: {
   action: GroupPendingAction;
   name: string;
   busy: boolean;
   onAct: (choice?: "once" | "deny") => void;
+  onRefresh: () => void;
 }) {
-  const choices = action.approval?.choices ?? ["once", "deny"];
+  const choices = Array.isArray(action.approval?.choices) ? action.approval.choices : ["once", "deny"];
   const isApproval = action.kind === "approval";
+  const preview = isApproval ? approvalPreview(action) : null;
+  const heading = isApproval
+    ? `${name} asks for approval`
+    : action.kind === "discard"
+      ? `${name}'s task is stuck and can be discarded`
+      : `${name}'s task stopped before it finished`;
   return (
     <div className="animate-msg rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px]">
       <div className="flex items-center gap-1.5 font-medium text-amber-900">
         <ShieldWarningIcon size={14} className="shrink-0" />
-        {isApproval ? `${name} asks for approval` : `${name}'s task stopped before it finished`}
+        {heading}
       </div>
-      {isApproval && action.approval?.description && (
-        <p className="mt-1 text-amber-900/80 wrap-anywhere">{action.approval.description}</p>
+      {isApproval && preview?.description && preview.description !== preview.command && (
+        <p className="mt-1 text-amber-900/80 wrap-anywhere">{preview.description}</p>
       )}
-      {isApproval && action.approval?.command && (
+      {isApproval && preview?.command && (
         <pre className="mt-1.5 max-h-32 overflow-auto rounded-lg border border-amber-200 bg-white p-2 font-mono text-[11px] text-ink-soft">
-          {action.approval.command}
+          {preview.command}
         </pre>
+      )}
+      {isApproval && !preview?.reviewable && (
+        <p className="mt-1 text-amber-900/80">Approval details are unavailable. Refresh to review before allowing.</p>
       )}
       <div className="mt-2 flex flex-wrap gap-2">
         {isApproval ? (
           <>
-            {choices.includes("once") && (
+            {preview?.reviewable && choices.includes("once") && (
               <Button size="xs" variant="primary" disabled={busy} onClick={() => onAct("once")}>
                 Allow once
               </Button>
@@ -63,11 +88,21 @@ function ActionCard({
                 Deny
               </Button>
             )}
+            {!preview?.reviewable && (
+              <Button size="xs" disabled={busy} onClick={onRefresh}>
+                <ArrowClockwiseIcon size={12} />
+                Refresh
+              </Button>
+            )}
           </>
         ) : action.kind === "retry" ? (
           <Button size="xs" variant="primary" disabled={busy} onClick={() => onAct()}>
             <ArrowClockwiseIcon size={12} />
             Retry
+          </Button>
+        ) : action.kind === "discard" ? (
+          <Button size="xs" variant="danger" disabled={busy} onClick={() => onAct()}>
+            Discard
           </Button>
         ) : null}
       </div>
@@ -172,17 +207,21 @@ export function GroupChatPane({
               onContinue={(id) => void room.continueDiscussion(id)}
               onStop={() => void room.stop()}
               onDownload={(eventId, att) => void room.download(eventId, att)}
+              allowReplySelf
               after={(ev) => {
                 const thread = starters.get(ev);
-                return thread ? (
+                if (!thread) return null;
+                const workingIds = workingIn(thread.id);
+                if (thread.replies.length === 0 && workingIds.length === 0 && !thread.paused) return null;
+                return (
                   <GroupThreadSummary
                     thread={thread}
                     members={members}
-                    workingIds={workingIn(thread.id)}
+                    workingIds={workingIds}
                     active={thread.id === activeThreadId}
                     onOpen={() => onOpenThread(thread.id)}
                   />
-                ) : null;
+                );
               }}
             />
           )}
@@ -195,6 +234,11 @@ export function GroupChatPane({
 
       <div className="shrink-0 bg-white px-6 pb-4 pt-2 max-lg:px-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-3xl space-y-2.5">
+          {room.driver?.last_error && (
+            <div className="animate-msg rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2 text-[12px] text-red-700 wrap-anywhere">
+              {room.driver.last_error}
+            </div>
+          )}
           {actions.map((action) => (
             <ActionCard
               key={`${action.task_id}:${action.execution_generation}:${action.kind}`}
@@ -202,6 +246,7 @@ export function GroupChatPane({
               name={memberName(byId.get(action.member_id), bots, action.member_id)}
               busy={room.busy}
               onAct={(choice) => void room.act(action, choice)}
+              onRefresh={() => void room.refresh()}
             />
           ))}
           <Composer

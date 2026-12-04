@@ -16,6 +16,7 @@ export interface GroupContext {
 }
 
 export const MAX_GROUP_NOTES_BYTES = 4096;
+export const MAX_GROUP_PURPOSE_CHARS = 500;
 
 export interface GroupRoom {
   room_id: string;
@@ -65,6 +66,7 @@ export interface GroupMemberActivity {
   member_id: string;
   status: string;
   started_at?: number;
+  progress_at?: number;
   tool?: string;
   thread_id?: string;
   round_index?: number;
@@ -76,12 +78,19 @@ export interface GroupPendingAction {
   task_id: string;
   execution_generation: number;
   request_id?: string;
-  approval?: { request_id?: string; command?: string; description?: string; choices?: string[] };
+  approval?: {
+    request_id?: string;
+    prompt_id?: string;
+    command?: string;
+    description?: string;
+    choices?: string[];
+  };
 }
 
 export interface GroupDriverStatus {
   working?: boolean;
   blocked?: boolean;
+  last_error?: string | null;
   member_activity?: GroupMemberActivity[];
   pending_actions?: GroupPendingAction[];
   max_rounds?: number | null;

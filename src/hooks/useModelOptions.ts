@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useHermes } from "@/context/HermesContext";
 import type { ModelOptionProvider } from "@/hermes/types";
 
@@ -47,6 +47,9 @@ export function useModelOptions({
     msg: string;
   } | null>(null);
 
+  const currentModelRef = useRef(currentModel);
+  currentModelRef.current = currentModel;
+
   useEffect(() => {
     setActive({
       provider: currentProvider || "",
@@ -72,7 +75,7 @@ export function useModelOptions({
         });
         setProviders(sorted);
         // r.model is the bot default; a chat-only model (passed in props) wins over it.
-        if (r.model && !currentModel) {
+        if (r.model && !currentModelRef.current) {
           setActive({ provider: r.provider || "", model: r.model });
         }
       })
@@ -87,7 +90,7 @@ export function useModelOptions({
     return () => {
       alive = false;
     };
-  }, [currentModel, open, profile, pushToast, rest]);
+  }, [open, profile, pushToast, rest]);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();

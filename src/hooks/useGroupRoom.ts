@@ -23,6 +23,7 @@ interface PendingSend {
   eventId: string;
   text: string;
   threadId: string;
+  inThread?: string;
 }
 
 function errorText(e: unknown): string {
@@ -76,10 +77,12 @@ export function useGroupRoom(api: GroupsApi, roomId: string | null, onGone?: () 
     const run = (async () => {
       do {
         again.current = false;
+        const id = current.current;
         try {
           await read();
-          setError(null);
+          if (current.current === id) setError(null);
         } catch (e) {
+          if (current.current !== id) continue;
           const msg = errorText(e);
           setError(msg);
           if (/not found|disband/i.test(msg)) onGone?.();
@@ -144,17 +147,20 @@ export function useGroupRoom(api: GroupsApi, roomId: string | null, onGone?: () 
   const send = async (text: string, attachments: GroupAttachment[], inThread?: string) => {
     if (!roomId) return false;
     const prev = pending.current;
-    const retry = prev && prev.text === text && (!inThread || prev.threadId === inThread);
+    const retry = prev && prev.text === text && prev.inThread === inThread;
     const threadId = inThread ?? (retry ? prev.threadId : newId());
     const eventId = retry ? prev.eventId : newId();
-    pending.current = { eventId, text, threadId };
+    pending.current = { eventId, text, threadId, inThread };
     setSending(true);
     try {
-      await api.send(roomId, eventId, {
+      const res = await api.send(roomId, eventId, {
         text,
         thread_id: threadId,
         ...(attachments.length ? { attachments } : {}),
       });
+      if (res?.accepted === false) {
+        throw new Error("Message was not accepted by the room gateway");
+      }
       pending.current = null;
       void refresh();
       return true;
@@ -168,13 +174,13 @@ export function useGroupRoom(api: GroupsApi, roomId: string | null, onGone?: () 
 
   const upload = async (file: File): Promise<GroupAttachment | null> => {
     if (!roomId) return null;
-    const data = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result).split(",", 2)[1] ?? "");
-      reader.onerror = () => reject(reader.error ?? new Error("Could not read file"));
-      reader.readAsDataURL(file);
-    });
     try {
+      const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",", 2)[1] ?? "");
+        reader.onerror = () => reject(reader.error ?? new Error("Could not read file"));
+        reader.readAsDataURL(file);
+      });
       const res = await api.upload(roomId, {
         name: file.name,
         mime: file.type || "application/octet-stream",
@@ -191,7 +197,7 @@ export function useGroupRoom(api: GroupsApi, roomId: string | null, onGone?: () 
   const download = async (eventId: string, att: GroupAttachment) => {
     if (!roomId || !att.attachment_id) return;
     try {
-      const res = await api.download(roomId, eventId, att.attachment_id);
+      const res = await api.download(roomId, att.event_id || eventId, att.attachment_id);
       const bytes = Uint8Array.from(atob(res.data_base64), (c) => c.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: res.mime || att.mime }));
       const a = document.createElement("a");

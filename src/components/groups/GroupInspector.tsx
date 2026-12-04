@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckIcon, TrashIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { useHermes } from "@/context/HermesContext";
-import { MAX_GROUP_NOTES_BYTES, type GroupRouting } from "@/hermes/groupTypes";
+import { MAX_GROUP_NOTES_BYTES, MAX_GROUP_PURPOSE_CHARS, type GroupRouting } from "@/hermes/groupTypes";
 import type { GroupRoomHandle } from "@/hooks/useGroupRoom";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
 import { Button } from "@/components/ui/Ui";
@@ -53,13 +53,18 @@ export function GroupInspector({ room, methods, onDisbanded, className }: GroupI
   if (!room.room) return <div className={clsx("px-4 py-10 text-center text-xs text-ink-faint", className)}>Loading…</div>;
 
   const nameDirty = name.trim() !== "" && name.trim() !== room.room.name;
+  const purposeLen = purpose.trim().replace(/\s+/g, " ").length;
   const notesBytes = bytes(notes);
   const ctxDirty =
     purpose !== (ctx?.purpose ?? "") ||
     notes !== (ctx?.notes ?? "") ||
     routing !== (ctx?.routing ?? "everyone") ||
     (routing === "lead" && lead !== (ctx?.lead_member_id ?? ""));
-  const canSaveCtx = ctxDirty && notesBytes <= MAX_GROUP_NOTES_BYTES && (routing !== "lead" || Boolean(lead));
+  const canSaveCtx =
+    ctxDirty &&
+    purposeLen <= MAX_GROUP_PURPOSE_CHARS &&
+    notesBytes <= MAX_GROUP_NOTES_BYTES &&
+    (routing !== "lead" || Boolean(lead));
 
   const saveCtx = () =>
     void room.setContext({
@@ -162,7 +167,19 @@ export function GroupInspector({ room, methods, onDisbanded, className }: GroupI
           </div>
 
           <label className="block">
-            <span className="mb-1.5 block px-1 text-[11.5px] font-semibold text-ink-dim">Purpose</span>
+            <span className="mb-1.5 flex items-baseline justify-between px-1">
+              <span className="text-[11.5px] font-semibold text-ink-dim">Purpose</span>
+              {purposeLen > MAX_GROUP_PURPOSE_CHARS - 100 && (
+                <span
+                  className={clsx(
+                    "text-[10.5px] tabular",
+                    purposeLen > MAX_GROUP_PURPOSE_CHARS ? "text-red-600" : "text-ink-faint",
+                  )}
+                >
+                  {purposeLen}/{MAX_GROUP_PURPOSE_CHARS}
+                </span>
+              )}
+            </span>
             <input
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}

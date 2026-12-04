@@ -40,6 +40,7 @@ interface GroupTimelineProps {
   onDownload: (eventId: string, att: GroupAttachment) => void;
   allEvents?: GroupEvent[];
   after?: (ev: GroupEvent) => ReactNode;
+  allowReplySelf?: boolean;
 }
 
 function Notice({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "err" }) {
@@ -115,6 +116,7 @@ export function GroupTimeline({
   onDownload,
   allEvents,
   after,
+  allowReplySelf,
 }: GroupTimelineProps) {
   const { bots } = useHermes();
   const byId = new Map(members.map((m) => [m.member_id, m]));
@@ -125,7 +127,7 @@ export function GroupTimeline({
   const author = (e?: GroupEvent) =>
     e?.kind === "message.user" ? "user" : e?.kind === "message.member" ? `m:${eventMemberId(e)}` : null;
 
-  const renderEvent = (ev: GroupEvent, idx: number) => {
+  const renderEvent = (ev: GroupEvent, idx: number, hasAfter: boolean) => {
     const prev = shown[idx - 1];
     const next = shown[idx + 1];
     const ts = (ev.created_at ?? 0) * 1000;
@@ -135,7 +137,7 @@ export function GroupTimeline({
     const last =
       author(next) !== me ||
       Boolean(next?.created_at && (next.created_at - (ev.created_at ?? 0)) * 1000 > GAP_MS) ||
-      Boolean(after?.(ev));
+      hasAfter;
     const eventId = ev.event_id ?? String(ev.seq);
     const time = showTime ? (
       <div className="my-4 text-center text-[11px] font-medium text-ink-subtle tabular">{formatChatSeparator(ts)}</div>
@@ -146,7 +148,24 @@ export function GroupTimeline({
       return (
         <>
           {time}
-          <div className={clsx("animate-msg flex justify-end pr-1.5", first ? "mt-3" : "mt-0.75")}>
+          <div className={clsx("animate-msg group flex items-end justify-end gap-1.5 pr-1.5", first ? "mt-3" : "mt-0.75")}>
+            {allowReplySelf && (
+              <button
+                type="button"
+                title="Open thread"
+                aria-label="Open thread"
+                onClick={() =>
+                  onReply({
+                    threadId: ev.payload.thread_id ?? eventId,
+                    name: "You",
+                    quote: text.slice(0, 140),
+                  })
+                }
+                className="mb-1 shrink-0 rounded-full p-1 text-ink-subtle opacity-0 transition-opacity hover:bg-surface-soft hover:text-ink-body group-hover:opacity-100 pointer-coarse:p-2 pointer-coarse:opacity-100 cursor-pointer"
+              >
+                <ArrowBendUpLeftIcon size={13} />
+              </button>
+            )}
             <div
               className={clsx(
                 "imsg-bubble-me min-w-0 max-w-[70%] rounded-[20px] bg-imsg-blue px-4 py-2.5 text-[13.75px] leading-[1.46] text-white max-lg:max-w-[82%]",
@@ -291,12 +310,15 @@ export function GroupTimeline({
 
   return (
     <>
-      {shown.map((ev, idx) => (
-        <Fragment key={ev.seq}>
-          {renderEvent(ev, idx)}
-          {after?.(ev)}
-        </Fragment>
-      ))}
+      {shown.map((ev, idx) => {
+        const trailing = after?.(ev) ?? null;
+        return (
+          <Fragment key={ev.seq}>
+            {renderEvent(ev, idx, trailing !== null && trailing !== false)}
+            {trailing}
+          </Fragment>
+        );
+      })}
     </>
   );
 }

@@ -33,6 +33,9 @@ export function AgentMessageCard({ tool }: { tool: ChatToolCall }) {
   const args = parse(tool.argsText);
   const result = parse(tool.resultText);
   const message = typeof args.message === "string" ? args.message : "";
+  const expecting = typeof args.expecting === "string" ? args.expecting.trim() : "";
+  const constraints = typeof args.constraints === "string" ? args.constraints.trim() : "";
+  const notifyOnly = args.expects_reply === false;
   const cancel = typeof args.cancel === "string" ? args.cancel : "";
   const targets = String(args.target ?? "")
     .split(",")
@@ -86,6 +89,13 @@ export function AgentMessageCard({ tool }: { tool: ChatToolCall }) {
         </span>
       </div>
       {message && <p className="mt-1.5 line-clamp-4 whitespace-pre-wrap text-ink-body wrap-anywhere">{message}</p>}
+      {(expecting || constraints || notifyOnly) && (
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-ink-muted">
+          {expecting && <span className="wrap-anywhere">Expecting: {expecting}</span>}
+          {constraints && <span className="wrap-anywhere">Constraints: {constraints}</span>}
+          {notifyOnly && <span className="rounded-full bg-surface-soft px-1.5 py-0.5 text-[10.5px]">Notify only</span>}
+        </div>
+      )}
       {error && <p className="mt-1 text-[11px] text-red-700 wrap-anywhere">{error}</p>}
     </div>
   );

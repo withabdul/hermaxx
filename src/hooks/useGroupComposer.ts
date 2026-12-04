@@ -63,7 +63,12 @@ export function useGroupComposer({
   const submit = async () => {
     if (!hasText || blocked) return;
     let body = text.trim();
-    if (reply?.handle && !new RegExp(`@${reply.handle}\\b`, "i").test(body)) body = `@${reply.handle} ${body}`;
+    if (reply?.handle) {
+      const escaped = reply.handle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (!new RegExp(`(^|[\\s(])@${escaped}(?![\\w-])`, "i").test(body)) {
+        body = body ? `@${reply.handle} ${body}` : `@${reply.handle}`;
+      }
+    }
     const ok = await onSend(body, files);
     if (ok) {
       setText("");
@@ -90,9 +95,12 @@ export function useGroupComposer({
     if (!picked.length) return;
     setUploading((n) => n + picked.length);
     for (const file of picked) {
-      const att = await onUpload(file);
-      if (att) setFiles((cur) => [...cur, att]);
-      setUploading((n) => n - 1);
+      try {
+        const att = await onUpload(file);
+        if (att) setFiles((cur) => [...cur, att]);
+      } finally {
+        setUploading((n) => Math.max(0, n - 1));
+      }
     }
   };
 

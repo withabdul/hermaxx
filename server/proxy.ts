@@ -294,7 +294,7 @@ const server = Bun.serve<WsRelayData>({
 
     const requested = url.pathname === "/" ? "/index.html" : url.pathname;
     const candidate = path.resolve(DIST_DIR, `.${requested}`);
-    if (candidate.startsWith(DIST_DIR)) {
+    if (candidate === DIST_DIR || candidate.startsWith(DIST_DIR + path.sep)) {
       const file = Bun.file(candidate);
       if (await file.exists()) {
         return new Response(file);
@@ -396,12 +396,17 @@ const server = Bun.serve<WsRelayData>({
 
     close(ws: ServerWebSocket<WsRelayData>, code, reason) {
       const upstream = ws.data.upstream;
-      if (upstream && upstream.readyState === WebSocket.OPEN) {
+      if (
+        upstream &&
+        (upstream.readyState === WebSocket.OPEN || upstream.readyState === WebSocket.CONNECTING)
+      ) {
         const safeCode =
           code >= 1000 && code <= 4999 && code !== 1005 && code !== 1006
             ? code
             : 1000;
-        upstream.close(safeCode, reason || "Client closed");
+        try {
+          upstream.close(safeCode, reason || "Client closed");
+        } catch {}
       }
     },
   },

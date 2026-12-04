@@ -19,10 +19,19 @@ export function botMentionOptions(bots: BotProfile[], exclude?: string): Mention
     .map((b) => ({ handle: botHandle(b.name, bots), label: formatBotName(b), profile: b.name }));
 }
 
+const CODE_SEGMENT_RE = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)/g;
+
 export function highlightMentions(text: string, handles: string[]): string {
   const known = new Set(handles.map((h) => h.toLowerCase()));
-  return text.replace(/(^|[\s(])@([\w-]+)(?![\w:-])/g, (all, pre: string, handle: string) => {
-    const key = handle.toLowerCase();
-    return known.has(key) || key === "all" || key === "everyone" ? `${pre}**@${handle}**` : all;
-  });
+  return text
+    .split(CODE_SEGMENT_RE)
+    .map((part, idx) =>
+      idx % 2 === 1
+        ? part
+        : part.replace(/(^|[\s(])@([\w-]+)(?![\w:-])/g, (all, pre: string, handle: string) => {
+            const key = handle.toLowerCase();
+            return known.has(key) || key === "all" || key === "everyone" ? `${pre}**@${handle}**` : all;
+          }),
+    )
+    .join("");
 }
