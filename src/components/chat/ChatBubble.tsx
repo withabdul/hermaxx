@@ -4,6 +4,7 @@ import clsx from "clsx";
 import type { ChatMessage } from "@/hermes/rpcTypes";
 import { Markdown } from "@/components/ui/Markdown";
 import { ActivitySummary } from "./ActivitySummary";
+import { AGENT_MESSAGE_TOOL, AgentMessageCard } from "./AgentMessageCard";
 
 interface ChatBubbleProps {
   message: ChatMessage;
@@ -24,6 +25,8 @@ function TypingIndicator() {
 export function ChatBubble({ message, isFirstInGroup, isLastInGroup }: ChatBubbleProps) {
   const [copied, setCopied] = useState(false);
   const isMe = message.role === "user";
+  const agentTools = message.tools?.filter((t) => t.name === AGENT_MESSAGE_TOOL) ?? [];
+  const otherTools = message.tools?.filter((t) => t.name !== AGENT_MESSAGE_TOOL);
 
   const copyText = async () => {
     if (!message.text) return;
@@ -65,10 +68,14 @@ export function ChatBubble({ message, isFirstInGroup, isLastInGroup }: ChatBubbl
     >
       <ActivitySummary
         reasoning={message.reasoning}
-        tools={message.tools}
+        tools={otherTools}
         streaming={message.streaming}
         hasText={Boolean(message.text)}
       />
+
+      {agentTools.map((tool) => (
+        <AgentMessageCard key={tool.id} tool={tool} />
+      ))}
 
       {(message.text || message.streaming) && (
         <div className="flex min-w-0 max-w-[76%] items-end gap-1.5">
