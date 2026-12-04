@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { useHermes } from "@/context/HermesContext";
 import type { AuthMode } from "@/hermes/types";
 import { Button, ModalFrame } from "@/components/ui/Ui";
+import { ServeSetupHint } from "./ServeSetupHint";
 
 const AUTH_OPTIONS: Array<{ id: AuthMode; label: string }> = [
   { id: "password", label: "Basic Login" },
@@ -176,6 +177,10 @@ export function ConnectionModal({ open, onClose }: { open: boolean; onClose: () 
                   </div>
                 </div>
               </div>
+            )}
+
+            {authMode === "password" && !authUser && (
+              <ServeSetupHint domain={targetUrl || proxyMeta.targetHost || ""} username={username} />
             )}
           </>
         )}

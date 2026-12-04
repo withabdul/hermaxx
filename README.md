@@ -19,7 +19,7 @@ Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients l
 - **Library** — browse, preview, and download the files that bots create in their workspaces.
 - **Plugins & Skills** — per bot: enable, disable, and edit skills; enable, disable, and test MCP servers; models; config.
 - **Routines** — Hermes cron jobs for all bots or for one bot: create, edit, pause/resume, trigger now, delete.
-- **Auth modes** — Hermes `BasicAuthProvider` (`POST /auth/password-login` → HttpOnly cookie, plus a single-use `POST /api/auth/ws-ticket` for the WebSocket), HTTP `Authorization: Basic` (for Nginx/Caddy wrappers), and `HERMES_DASHBOARD_SESSION_TOKEN`.
+- **Auth modes** — Hermes `BasicAuthProvider` (`POST /auth/password-login` → HttpOnly cookie, plus a single-use `POST /api/auth/ws-ticket` for the WebSocket), HTTP `Authorization: Basic` (for Nginx/Caddy wrappers), and `HERMES_DASHBOARD_SESSION_TOKEN`. Before you sign in, the Connection modal shows a copyable AI prompt and shell commands that set up `hermes serve` with Basic Login on your VPS.
 - **Demo Sandbox** — an in-memory backend, so you can preview every screen without a server.
 
 ## Quick Start (VPS `hermes serve` + Basic Auth)
