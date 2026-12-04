@@ -9,9 +9,9 @@ import {
   type IconProps,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
-import { AccountAvatar, useOperator } from "./AccountAvatar";
+import { AccountAvatar, useOperator } from "@/components/avatar/AccountAvatar";
 
-export type AppView = "chats" | "library" | "plugins" | "routines" | "system";
+import type { AppView } from "@/lib/views";
 
 const ITEMS: Array<{ id: AppView; label: string; icon: ComponentType<IconProps> }> = [
   { id: "chats", label: "Chats", icon: ChatsCircleIcon },

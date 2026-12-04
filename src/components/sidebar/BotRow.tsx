@@ -5,7 +5,7 @@ import type { BotProfile } from "@/hermes/types";
 import { formatBotName, formatRosterTime, getLatestBotSession, sanitizePreview } from "@/lib/format";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
 import { useAvatarTrick } from "@/hooks/useAvatarTrick";
-import { useLongPress } from "@/hooks/useLongPress";
+import { useLongPress } from "@/gestures/useLongPress";
 import { menuPoint } from "./PinnedBots";
 
 interface BotRowProps {

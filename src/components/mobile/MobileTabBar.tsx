@@ -8,7 +8,7 @@ import {
   type IconProps,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
-import type { AppView } from "./NavRail";
+import type { AppView } from "@/lib/views";
 
 const TABS: Array<{ id: AppView; label: string; icon: ComponentType<IconProps> }> = [
   { id: "chats", label: "Chats", icon: ChatsCircleIcon },

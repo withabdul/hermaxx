@@ -12,40 +12,37 @@ import type { BotProfile, SessionInfo } from "@/hermes/types";
 import { formatBotName } from "@/lib/format";
 import { MAX_PINNED_BOTS, usePinnedBots } from "@/hooks/usePinnedBots";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
-import { AccountAvatar } from "@/components/nav/AccountAvatar";
-import { TAB_BAR_SPACE } from "@/components/nav/MobileTabBar";
 import { Collapse } from "@/components/ui/Collapse";
 import { ContextMenu, type ContextMenuItem } from "@/components/ui/ContextMenu";
 import { BotRow } from "./BotRow";
 import { BotSessionList } from "./BotSessionList";
 import { PinnedBots } from "./PinnedBots";
-import { SidebarAddMenu } from "./SidebarAddMenu";
 
-interface BotSidebarProps {
+interface BotRosterProps {
   activeAvatarState: BotLiveState;
   activeSessionId: string | null;
   sessions: SessionInfo[];
   loadingSessions: boolean;
   onSelectSession: (sessionId: string) => void;
   onNewSession: () => void;
-  onNewBot: () => void;
-  mobile?: boolean;
-  onOpenChat?: () => void;
-  onOpenConnection?: () => void;
+  onOpenBot?: () => void;
+  searchClassName?: string;
+  inputClassName?: string;
+  listClassName?: string;
 }
 
-export function BotSidebar({
+export function BotRoster({
   activeAvatarState,
   activeSessionId,
   sessions,
   loadingSessions,
   onSelectSession,
   onNewSession,
-  onNewBot,
-  mobile = false,
-  onOpenChat,
-  onOpenConnection,
-}: BotSidebarProps) {
+  onOpenBot,
+  searchClassName,
+  inputClassName,
+  listClassName,
+}: BotRosterProps) {
   const {
     bots,
     activeBot,
@@ -101,20 +98,13 @@ export function BotSidebar({
     bot.canonical_session?.resolved_id || bot.canonical_session?.id;
 
   const toggleOrSelect = (bot: BotProfile) => {
-    if (mobile) {
-      if (bot.name !== activeBotName) {
-        selectBot(bot.name);
-        setExpandedBot(bot.name);
-      }
-      onOpenChat?.();
-      return;
-    }
-    if (bot.name === activeBotName) {
-      setExpandedBot((cur) => (cur === bot.name ? null : bot.name));
-    } else {
+    if (bot.name !== activeBotName) {
       selectBot(bot.name);
       setExpandedBot(bot.name);
+    } else if (!onOpenBot) {
+      setExpandedBot((cur) => (cur === bot.name ? null : bot.name));
     }
+    onOpenBot?.();
   };
 
   const menuItems = (bot: BotProfile): ContextMenuItem[] => {
@@ -140,49 +130,9 @@ export function BotSidebar({
   };
 
   return (
-    <aside
-      className={clsx(
-        "flex h-full flex-col select-none",
-        mobile ? "min-w-0 flex-1 bg-white" : "w-72 shrink-0 border-r border-line bg-rail",
-      )}
-    >
-      {/* Top bar with title + Add dropdown (New session / New bot) */}
-      {mobile ? (
-        <div className="shrink-0 px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
-          <div className="flex h-11 items-center justify-between">
-            <button
-              type="button"
-              onClick={onOpenConnection}
-              aria-label="Connection and account"
-              className="-ml-1 rounded-full p-1 transition-transform active:scale-92 cursor-pointer"
-            >
-              <AccountAvatar ringClass="ring-white" />
-            </button>
-            <SidebarAddMenu
-              activeBotLabel={activeBot ? formatBotName(activeBot) : "Hermes"}
-              canCreateSession={Boolean(activeBot)}
-              onNewSession={onNewSession}
-              onNewBot={onNewBot}
-            />
-          </div>
-          <h1 className="pb-2 text-3xl/tight font-bold tracking-[-0.03em] text-ink">Chats</h1>
-        </div>
-      ) : (
-        <div className="flex h-13 shrink-0 items-center justify-between px-4">
-          <span className="text-sm font-semibold tracking-tight text-ink">
-            Chats
-          </span>
-          <SidebarAddMenu
-            activeBotLabel={activeBot ? formatBotName(activeBot) : "Hermes"}
-            canCreateSession={Boolean(activeBot)}
-            onNewSession={onNewSession}
-            onNewBot={onNewBot}
-          />
-        </div>
-      )}
-
+    <>
       {/* Search field */}
-      <div className={clsx("pb-2.5", mobile ? "px-4" : "px-3")}>
+      <div className={clsx("pb-2.5", searchClassName)}>
         <div className="relative">
           <MagnifyingGlassIcon
             size={14}
@@ -193,18 +143,16 @@ export function BotSidebar({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search"
-            className="h-8 w-full rounded-[10px] max-lg:h-9 bg-line pl-8 pr-3 text-[13px] text-ink placeholder:text-ink-faint focus:bg-line-mid focus:outline-none"
+            className={clsx(
+              "w-full rounded-[10px] bg-line pl-8 pr-3 text-[13px] text-ink placeholder:text-ink-faint focus:bg-line-mid focus:outline-none",
+              inputClassName,
+            )}
           />
         </div>
       </div>
 
       {/* Bot roster */}
-      <div
-        className={clsx(
-          "min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2",
-          mobile ? TAB_BAR_SPACE : "pb-2",
-        )}
-      >
+      <div className={clsx("min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2", listClassName)}>
         {showPins && (
           <div className="mb-1">
             <PinnedBots
@@ -323,6 +271,6 @@ export function BotSidebar({
           }
         />
       )}
-    </aside>
+    </>
   );
 }

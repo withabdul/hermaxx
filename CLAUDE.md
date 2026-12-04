@@ -8,7 +8,7 @@ hermaxx is a web client for the [Hermes Agent](https://github.com/NousResearch/h
 
 Stack: React 19, Vite 6, Tailwind v4 (`@theme` tokens in `src/index.css`), Bun. The import alias `@/` maps to `src/`.
 
-Views (`src/components/nav/NavRail.tsx`): `chats`, `library`, `plugins`, `routines`. When you add or remove a user-facing feature, update the Features list in `README.md`.
+Views (`src/lib/views.ts`): `chats`, `library`, `plugins`, `routines`, `system`. When you add or remove a user-facing feature, update the Features list in `README.md`.
 
 ## Workflow
 
@@ -17,7 +17,7 @@ Views (`src/components/nav/NavRail.tsx`): `chats`, `library`, `plugins`, `routin
 - After code changes, typecheck and build. The user runs `bun run serve` (serves `dist/`) in their own terminal. Do not start `bun run dev` or `bun run serve`, and do not run browser tests, unless the user asks.
 - There is no test suite and no linter.
 - Do not add code comments (no `//`, `/* */`, JSDoc, or `{/* */}` in JSX). Do not delete or rewrite existing comments unless the code they describe changes.
-- Every UI change must work on mobile (below `lg`, 1024px) as well as desktop, without the user having to QA it. Check: touch has no right-click (use `useLongPress`), no hover (use `pointer-coarse:` for hover-only controls), small screens (no fixed-width side-by-side panes; use master-detail), safe-area insets, and the floating tab bar space (`TAB_BAR_SPACE`).
+- Every UI change must work on mobile (below `lg`, 1024px) as well as desktop, without the user having to QA it. Check: touch has no right-click (use `useLongPress` from `src/gestures/`), no hover (use `pointer-coarse:` for hover-only controls), small screens (no fixed-width side-by-side panes; use master-detail), safe-area insets, and the floating tab bar space (`TAB_BAR_SPACE`).
 - Tailwind classes must be canonical: `size-7` not `h-7 w-7`, `p-2` not `px-2 py-2`, `wrap-anywhere` not `[overflow-wrap:anywhere]`, theme scale values instead of arbitrary values that match them. No raw hex colors: use the `@theme` tokens in `src/index.css`, and add a token there if no token fits. To check a class string, run `echo "<classes>" | npx -y @tailwindcss/cli@latest canonicalize --css src/index.css --stream --format jsonl`. It also reorders classes; ignore order-only changes.
 
 ## Architecture
@@ -77,7 +77,16 @@ Only the Bun proxy supports a **dynamic target**: when `HERMAXX_ALLOW_DYNAMIC_TA
 
 ### UI
 
-`src/App.tsx` holds view state and wires the three-column chat layout: `BotSidebar` | `ChatPane` | `BotInspector`, plus modals. Components are grouped by area in `src/components/` (`chat`, `sidebar`, `inspector`, `modals`, `pages`, `nav`, `ui`, `avatar`, `system`). Shared primitives are in `components/ui/`. The visual style is light and iMessage-like; use the `@theme` color tokens (`ink`, `line`, `surface-*`, `imsg-blue`) instead of raw hex values.
+Desktop and mobile have separate shells. Logic is shared:
+
+- `src/hooks/useWorkspace.ts` holds all app state (view, session selection, chat, routines, modal state) and returns one `Workspace` object. Shells get it as the `ws` prop.
+- `src/App.tsx` calls `useWorkspace()`, picks `DesktopShell` or `MobileShell` with `useIsMobile()` (both lazy-loaded), and renders the shared modals and toasts.
+- `components/desktop/`: `DesktopShell` (`NavRail` | `DesktopSidebar` | chat | `InspectorPanel`), with desktop-only state (rail expanded, panel open).
+- `components/mobile/`: `MobileShell` (`MobileTabBar`, list→chat master-detail with `history` back support, `InspectorSheet`), with mobile-only state.
+- Shared parts in the area folders (`chat`, `sidebar`, `inspector`, `modals`, `pages`, `ui`, `avatar`, `system`): for example `BotRoster`, `InspectorBody`, `WorkspaceChat`, `WorkspacePages`. Shared primitives are in `components/ui/`. Gesture hooks are in `src/gestures/`.
+- Rule: put structural or behavior differences (layout, navigation, gestures) in the shell folders, not as `isMobile` branches in shared components. Small CSS tweaks (`max-lg:` padding, safe-area) in shared components are fine. Shared components must not import from `desktop/` or `mobile/`.
+
+The visual style is light and iMessage-like; use the `@theme` color tokens (`ink`, `line`, `surface-*`, `imsg-blue`) instead of raw hex values.
 
 ## Environment
 

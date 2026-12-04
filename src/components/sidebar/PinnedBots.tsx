@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
 import { useAvatarTrick } from "@/hooks/useAvatarTrick";
-import { useLongPress } from "@/hooks/useLongPress";
+import { useLongPress } from "@/gestures/useLongPress";
 import clsx from "clsx";
 import type { BotLiveState } from "@/hermes/rpcTypes";
 import type { BotProfile } from "@/hermes/types";
