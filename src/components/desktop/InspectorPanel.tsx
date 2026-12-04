@@ -3,11 +3,9 @@ import clsx from "clsx";
 import type { Workspace } from "@/hooks/useWorkspace";
 import { InspectorActions, InspectorBody } from "@/components/inspector/InspectorBody";
 import { ModelPickerPopover } from "@/components/chat/ModelPickerPopover";
-import { GroupInspector } from "@/components/groups/GroupInspector";
 
 export function InspectorPanel({ ws, open, onClose }: { ws: Workspace; open: boolean; onClose: () => void }) {
   return (
-    // Outer shell animates width (same feel as NavRail); inner aside keeps a fixed width so content does not reflow.
     <div
       inert={!open}
       aria-hidden={!open}
@@ -27,17 +25,9 @@ export function InspectorPanel({ ws, open, onClose }: { ws: Workspace; open: boo
           >
             <CaretRightIcon size={16} />
           </button>
-          {ws.groupId ? (
-            <span className="text-[13px] font-semibold text-ink">Group info</span>
-          ) : (
-            <InspectorActions ws={ws} onClose={onClose} />
-          )}
+          <InspectorActions ws={ws} onClose={onClose} />
         </div>
-        {ws.groupId ? (
-          <GroupInspector room={ws.groupRoom} methods={ws.groups.methods} onDisbanded={ws.closeGroup} className="pb-6" />
-        ) : (
-          <InspectorBody ws={ws} open={open} ModelPicker={ModelPickerPopover} className="pb-6" />
-        )}
+        <InspectorBody ws={ws} open={open} ModelPicker={ModelPickerPopover} className="pb-6" />
       </aside>
     </div>
   );

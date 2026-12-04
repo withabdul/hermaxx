@@ -4,6 +4,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { BotSettingsModal } from "@/components/modals/BotSettingsModal";
 import { ConnectionModal } from "@/components/modals/ConnectionModal";
+import { GroupInspectorModal } from "@/components/modals/GroupInspectorModal";
 import { NewBotModal } from "@/components/modals/NewBotModal";
 import { NewGroupModal } from "@/components/modals/NewGroupModal";
 import { RoutineModal } from "@/components/modals/RoutineModal";
@@ -26,6 +27,13 @@ function BotWorkspace() {
       <ConnectionModal open={ws.connectionOpen} onClose={ws.closeConnection} />
       <NewBotModal open={ws.newBotOpen} onClose={ws.closeNewBot} />
       <NewGroupModal open={ws.newGroupOpen} groups={ws.groups} onClose={ws.closeNewGroup} onCreated={ws.openGroup} />
+      <GroupInspectorModal
+        open={ws.groupInspectorOpen && Boolean(ws.groupId)}
+        room={ws.groupRoom}
+        methods={ws.groups.methods}
+        onClose={ws.closeGroupInspector}
+        onDisbanded={ws.closeGroup}
+      />
       <BotSettingsModal
         open={ws.botSettingsOpen}
         bot={ws.activeBot}
