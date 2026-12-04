@@ -7,7 +7,7 @@ import {
   StopIcon,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
-import type { ContextUsage } from "@/hooks/useBotChat";
+import type { ContextUsage } from "@/lib/chatPayloads";
 import { ContextMeter } from "./ContextMeter";
 import { ModelPickerPopover } from "./ModelPickerPopover";
 

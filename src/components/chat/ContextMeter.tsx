@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowCounterClockwiseIcon, ArrowsInIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
-import type { ContextUsage } from "@/hooks/useBotChat";
+import type { ContextUsage } from "@/lib/chatPayloads";
 
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 

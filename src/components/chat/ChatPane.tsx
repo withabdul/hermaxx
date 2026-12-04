@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { LockSimpleIcon, SpinnerGapIcon } from "@phosphor-icons/react";
 import { useHermes } from "@/context/HermesContext";
 import type { BotLiveState, ChatMessage, ServerRequestFrame } from "@/hermes/rpcTypes";
-import type { ContextUsage } from "@/hooks/useBotChat";
+import type { ContextUsage } from "@/lib/chatPayloads";
 import { formatBotName, formatChatSeparator } from "@/lib/format";
 import { BotAvatar } from "@/components/avatar/BotAvatar";
 import { Button } from "@/components/ui/Ui";
