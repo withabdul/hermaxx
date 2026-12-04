@@ -1,4 +1,5 @@
 import type { DemoStore } from "./demoData";
+import { createDemoGroups } from "./demoGroups";
 import type {
   GatewayClientInterface,
   GatewayConnectionState,
@@ -27,6 +28,7 @@ export function createDemoGateway(store: DemoStore): GatewayClientInterface {
     listeners.get(ev.type)?.forEach((cb) => cb(ev));
     listeners.get("*")?.forEach((cb) => cb(ev));
   };
+  const groups = createDemoGroups(store, emit);
 
   async function runTurn(sid: string, prompt: string) {
     const turnId = `t_${Date.now()}`;
@@ -153,6 +155,10 @@ export function createDemoGateway(store: DemoStore): GatewayClientInterface {
       return () => { reqListeners.delete(cb); };
     },
     async request<T = Record<string, unknown>>(method: string, params: Record<string, unknown> = {}) {
+      if (method.startsWith("groups.")) {
+        await wait(60);
+        return (groups.handle(method, params) ?? { ok: true }) as T;
+      }
       if (method === "profiles.list") {
         return { profiles: structuredClone(store.bots) } as T;
       }
