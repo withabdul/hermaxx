@@ -1,15 +1,28 @@
-import { useEffect, useMemo, useRef, type ComponentType } from "react";
-import { ArrowClockwiseIcon, CaretLeftIcon, ShieldWarningIcon, SpinnerGapIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import {
+  ArrowClockwiseIcon,
+  CaretLeftIcon,
+  MagnifyingGlassIcon,
+  ShieldWarningIcon,
+  SpinnerGapIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { useHermes } from "@/context/HermesContext";
 import type { GroupPendingAction } from "@/hermes/groupTypes";
 import { memberName } from "@/lib/groupMembers";
-import { buildThreads } from "@/lib/groupThreads";
+import {
+  buildThreads,
+  loadThreadSort,
+  saveThreadSort,
+  sortAndFilterThreads,
+  type ThreadSort,
+} from "@/lib/groupThreads";
 import type { GroupRoomHandle } from "@/hooks/useGroupRoom";
+import { Dropdown, type DropdownOption } from "@/components/ui/Dropdown";
 import { Button } from "@/components/ui/Ui";
 import { GroupAvatarStack } from "./GroupAvatarStack";
 import type { GroupComposerProps } from "./GroupComposerParts";
-import { GroupThreadSummary } from "./GroupThreadSummary";
-import { GroupTimeline } from "./GroupTimeline";
+import { GroupThreadCard } from "./GroupThreadCard";
 import { GroupTypingRow } from "./GroupTypingRow";
 
 interface GroupChatPaneProps {
@@ -22,6 +35,12 @@ interface GroupChatPaneProps {
   onOpenThread: (threadId: string) => void;
   Composer: ComponentType<GroupComposerProps>;
 }
+
+const SORT_OPTIONS: DropdownOption[] = [
+  { value: "latest", label: "Latest", hint: "Most recent activity first" },
+  { value: "newest", label: "Newest", hint: "Newest thread first" },
+  { value: "name", label: "Name", hint: "Alphabetical A–Z" },
+];
 
 function approvalPreview(action: GroupPendingAction) {
   const reqId = (action.request_id ?? action.approval?.request_id ?? "").trim();
@@ -121,119 +140,158 @@ export function GroupChatPane({
   Composer,
 }: GroupChatPaneProps) {
   const { bots } = useHermes();
+  const [sort, setSort] = useState<ThreadSort>(loadThreadSort);
+  const [query, setQuery] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
-  const stick = useRef(true);
+
   const members = room.room?.members ?? [];
-  const byId = new Map(members.map((m) => [m.member_id, m]));
+  const byId = useMemo(() => new Map(members.map((m) => [m.member_id, m])), [members]);
   const activity = room.driver?.member_activity ?? [];
   const actions = room.driver?.pending_actions ?? [];
   const offers = (m: string) => !methods || methods.includes(m);
-  const { main, threads, starters } = useMemo(() => buildThreads(room.events), [room.events]);
+
+  const { threads } = useMemo(() => buildThreads(room.events), [room.events]);
+  const visibleThreads = useMemo(
+    () =>
+      sortAndFilterThreads(threads.values(), sort, query, (t) =>
+        t.memberIds.map((id) => memberName(byId.get(id), bots, id)).join(" "),
+      ),
+    [threads, sort, query, byId, bots],
+  );
+
   const looseActivity = activity.filter((a) => !a.thread_id || !threads.has(a.thread_id));
   const workingIn = (threadId: string) =>
     activity.filter((a) => a.thread_id === threadId).map((a) => a.member_id);
 
   useEffect(() => {
-    stick.current = true;
-  }, [room.roomId]);
+    saveThreadSort(sort);
+  }, [sort]);
 
   useEffect(() => {
-    const el = scrollRef.current;
-    if (el && stick.current) el.scrollTop = el.scrollHeight;
-  }, [room.events.length, activity.length, actions.length]);
+    setQuery("");
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [room.roomId]);
+
+  const hasThreads = threads.size > 0;
 
   return (
-    <section className="relative flex min-w-0 flex-1 flex-col bg-white">
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-center bg-linear-to-b from-white via-white/80 to-transparent px-4 pb-6 pt-3 max-lg:pt-[max(0.75rem,env(safe-area-inset-top))]">
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Back to chats"
-            className="pointer-events-auto absolute left-3 flex size-9.5 items-center justify-center rounded-full border border-line bg-white/88 text-ink shadow-[0_6px_24px_-10px_rgba(0,0,0,0.14)] backdrop-blur-md transition-transform duration-150 active:scale-92 cursor-pointer"
-          >
-            <CaretLeftIcon size={19} weight="bold" />
-          </button>
-        )}
+    <section className="flex h-full min-w-0 flex-1 flex-col bg-white">
+      <div className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-line-soft px-3.5 max-lg:h-auto max-lg:min-h-13 max-lg:pb-2 max-lg:pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <div className="flex min-w-0 items-center gap-1.5">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Back to chats"
+              className="tactile -ml-1 flex size-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-soft cursor-pointer"
+            >
+              <CaretLeftIcon size={19} weight="bold" />
+            </button>
+          )}
+          <h1 className="truncate text-[14.5px] font-semibold tracking-[-0.015em] text-ink">
+            {room.room?.name ?? "Group"}
+          </h1>
+        </div>
+
         <button
           type="button"
           onClick={onToggleInspector}
           aria-expanded={inspectorOpen}
-          title={inspectorOpen ? "Hide panel" : "Group settings"}
-          className="pointer-events-auto inline-flex max-w-xs items-center gap-2 rounded-full border border-line bg-white/88 py-1 pl-1.5 pr-3.5 shadow-[0_6px_24px_-10px_rgba(0,0,0,0.14)] backdrop-blur-md transition-[background-color,box-shadow,transform] duration-150 hover:bg-white active:scale-98 max-lg:max-w-[calc(100%-7rem)] cursor-pointer"
+          title="Group settings"
+          aria-label="Group settings"
+          className="tactile inline-flex shrink-0 items-center gap-1.5 rounded-full border border-transparent p-1 pr-2 transition-colors hover:border-line hover:bg-surface-subtle cursor-pointer"
         >
           <GroupAvatarStack members={members} size={26} />
-          <span className="truncate text-[13.5px] font-semibold tracking-[-0.015em] text-ink">
-            {room.room?.name ?? "Group"}
-          </span>
-          <span className="shrink-0 text-[11.5px] text-ink-faint">{members.length}</span>
+          <span className="text-[11.5px] font-medium text-ink-muted tabular">{members.length}</span>
         </button>
       </div>
 
+      {hasThreads && (
+        <div className="flex shrink-0 items-center gap-1.5 border-b border-line-soft px-3 py-2">
+          <label className="relative flex min-w-0 flex-1 items-center">
+            <MagnifyingGlassIcon
+              size={14}
+              className="pointer-events-none absolute left-2.5 text-ink-faint"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter threads…"
+              aria-label="Filter threads"
+              className="h-8 w-full min-w-0 rounded-lg bg-surface-soft pl-8 pr-7 text-[12.5px] text-ink placeholder:text-ink-subtle focus:bg-white focus:outline-none focus:ring-1 focus:ring-line-strong max-lg:text-base"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear filter"
+                className="absolute right-1.5 flex size-5 items-center justify-center rounded-full text-ink-faint hover:bg-line hover:text-ink pointer-coarse:size-7 cursor-pointer"
+              >
+                <XIcon size={11} weight="bold" />
+              </button>
+            )}
+          </label>
+          <Dropdown
+            value={sort}
+            options={SORT_OPTIONS}
+            onChange={(v) => setSort(v as ThreadSort)}
+            label="Sort threads"
+            align="right"
+            variant="toolbar"
+          />
+        </div>
+      )}
+
       <div
         ref={scrollRef}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-        }}
-        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-6 pb-5 pt-16 max-lg:px-3 max-lg:pt-[calc(env(safe-area-inset-top)+4rem)]"
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2.5 py-2.5"
       >
-        <div className="mx-auto max-w-3xl">
-          {room.loading && room.events.length === 0 ? (
-            <div className="flex items-center justify-center gap-2 py-24 text-[12.5px] text-ink-faint">
-              <SpinnerGapIcon size={16} className="animate-spin text-imsg-blue" />
-              Loading group…
-            </div>
-          ) : room.error && !room.room ? (
-            <div className="py-24 text-center text-[12.5px] text-red-700">{room.error}</div>
-          ) : room.events.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <GroupAvatarStack members={members} size={76} />
-              <h2 className="mt-4 text-base font-semibold tracking-[-0.02em] text-ink">{room.room?.name}</h2>
-              <p className="mt-1 max-w-sm text-[13px] text-ink-muted">
-                Each message starts a new thread. Type <span className="font-mono">@name</span> to ask one bot, or{" "}
-                <span className="font-mono">@everyone</span> to ask them all.
-              </p>
-            </div>
-          ) : (
-            <GroupTimeline
-              events={main}
-              allEvents={room.events}
-              members={members}
-              maxContinues={room.driver?.max_continues}
-              busy={room.busy}
-              canContinue={offers("groups.continue")}
-              onReply={(reply) => onOpenThread(reply.threadId)}
-              onContinue={(id) => void room.continueDiscussion(id)}
-              onStop={() => void room.stop()}
-              onDownload={(eventId, att) => void room.download(eventId, att)}
-              allowReplySelf
-              after={(ev) => {
-                const thread = starters.get(ev);
-                if (!thread) return null;
-                const workingIds = workingIn(thread.id);
-                if (thread.replies.length === 0 && workingIds.length === 0 && !thread.paused) return null;
-                return (
-                  <GroupThreadSummary
-                    thread={thread}
-                    members={members}
-                    workingIds={workingIds}
-                    active={thread.id === activeThreadId}
-                    onOpen={() => onOpenThread(thread.id)}
-                  />
-                );
-              }}
-            />
-          )}
+        {room.loading && room.events.length === 0 ? (
+          <div className="flex items-center justify-center gap-2 py-24 text-[12.5px] text-ink-faint">
+            <SpinnerGapIcon size={16} className="animate-spin text-imsg-blue" />
+            Loading group…
+          </div>
+        ) : room.error && !room.room ? (
+          <div className="py-24 text-center text-[12.5px] text-red-700">{room.error}</div>
+        ) : !hasThreads ? (
+          <div className="flex flex-col items-center justify-center px-4 py-20 text-center">
+            <GroupAvatarStack members={members} size={72} />
+            <h2 className="mt-4 text-base font-semibold tracking-[-0.02em] text-ink">{room.room?.name}</h2>
+            <p className="mt-1 max-w-xs text-[13px] text-ink-muted">
+              Send a message below to start a thread. Use <span className="font-mono">@name</span> to ask one bot, or{" "}
+              <span className="font-mono">@everyone</span> to ask them all.
+            </p>
+          </div>
+        ) : visibleThreads.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
+            <p className="text-[12.5px] text-ink-faint">No threads match “{query.trim()}”.</p>
+            <Button size="xs" onClick={() => setQuery("")}>
+              Clear filter
+            </Button>
+          </div>
+        ) : (
+          <div className="mx-auto w-full max-w-3xl space-y-1">
+            {visibleThreads.map((thread) => (
+              <GroupThreadCard
+                key={thread.id}
+                thread={thread}
+                members={members}
+                workingIds={workingIn(thread.id)}
+                active={thread.id === activeThreadId}
+                onOpen={() => onOpenThread(thread.id)}
+              />
+            ))}
+          </div>
+        )}
 
-          {looseActivity.map((a) => (
-            <GroupTypingRow key={`${a.member_id}:${a.thread_id ?? ""}`} activity={a} member={byId.get(a.member_id)} />
-          ))}
-        </div>
+        {looseActivity.map((a) => (
+          <GroupTypingRow key={`${a.member_id}:${a.thread_id ?? ""}`} activity={a} member={byId.get(a.member_id)} />
+        ))}
       </div>
 
-      <div className="shrink-0 bg-white px-6 pb-4 pt-2 max-lg:px-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto max-w-3xl space-y-2.5">
+      <div className="shrink-0 bg-white px-3 pb-3 pt-2 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto w-full max-w-3xl space-y-2">
           {room.driver?.last_error && (
             <div className="animate-msg rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2 text-[12px] text-red-700 wrap-anywhere">
               {room.driver.last_error}
@@ -257,10 +315,15 @@ export function GroupChatPane({
             canAttach={offers("groups.attachment.upload")}
             reply={null}
             onClearReply={() => {}}
-            placeholder={`New thread in ${room.room?.name ?? "group"}…`}
+            placeholder={`Start a thread in ${room.room?.name ?? "group"}…`}
             onSend={async (text, attachments) => {
-              stick.current = true;
-              return room.send(text, attachments);
+              const createdId = await room.send(text, attachments);
+              if (createdId) {
+                setQuery("");
+                onOpenThread(createdId);
+                return true;
+              }
+              return false;
             }}
             onUpload={room.upload}
             onStop={() => void room.stop()}

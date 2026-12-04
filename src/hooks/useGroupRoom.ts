@@ -144,8 +144,8 @@ export function useGroupRoom(api: GroupsApi, roomId: string | null, onGone?: () 
     }
   };
 
-  const send = async (text: string, attachments: GroupAttachment[], inThread?: string) => {
-    if (!roomId) return false;
+  const send = async (text: string, attachments: GroupAttachment[], inThread?: string): Promise<string | null> => {
+    if (!roomId) return null;
     const prev = pending.current;
     const retry = prev && prev.text === text && prev.inThread === inThread;
     const threadId = inThread ?? (retry ? prev.threadId : newId());
@@ -162,11 +162,11 @@ export function useGroupRoom(api: GroupsApi, roomId: string | null, onGone?: () 
         throw new Error("Message was not accepted by the room gateway");
       }
       pending.current = null;
-      void refresh();
-      return true;
+      await refresh().catch(() => {});
+      return threadId;
     } catch (e) {
       pushToast({ tone: "err", title: "Message not sent", detail: errorText(e) });
-      return false;
+      return null;
     } finally {
       setSending(false);
     }
