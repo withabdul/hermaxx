@@ -33,7 +33,11 @@ export function useGroups() {
       .capabilities()
       .then((caps) => {
         if (!alive) return;
-        const ok = caps.driver !== false && (!caps.methods || caps.methods.includes("groups.create"));
+        const ok =
+          caps.driver === true ||
+          Boolean(caps.methods?.includes("groups.create")) ||
+          "protocol_version" in caps ||
+          "authority_gateway_id" in caps;
         setSupported(ok);
         setMethods(caps.methods ?? null);
         if (ok) return reload();
