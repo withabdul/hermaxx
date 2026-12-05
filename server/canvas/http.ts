@@ -3,9 +3,9 @@ import type {
   CanvasCreateBoardInput,
   CanvasLayoutDirection,
   CanvasSaveBoardInput,
-} from "../../src/hermes/canvasTypes";
-import { handleCanvasMcpRequest } from "./mcp";
-import { getSharedCanvasStore, type CanvasStore } from "./store";
+} from "../../src/hermes/canvasTypes.ts";
+import { handleCanvasMcpRequest } from "./mcp.ts";
+import { getSharedCanvasStore, type CanvasStore } from "./store.ts";
 
 const CANVAS_PREFIX = "/__hermaxx/canvas";
 const MCP_PATH = "/__hermaxx/mcp/canvas";

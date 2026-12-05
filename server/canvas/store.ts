@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { layoutCanvasBoard } from "../../src/hermes/canvasLayout";
+import { layoutCanvasBoard } from "../../src/hermes/canvasLayout.ts";
 import {
   createSeedBoard,
   DEFAULT_NODE_SIZES,
@@ -18,7 +18,7 @@ import {
   type CanvasMutationSource,
   type CanvasNode,
   type CanvasSaveBoardInput,
-} from "../../src/hermes/canvasTypes";
+} from "../../src/hermes/canvasTypes.ts";
 
 const SAFE_ID_RE = /^[a-zA-Z0-9_-]{1,80}$/;
 

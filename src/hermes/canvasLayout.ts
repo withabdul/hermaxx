@@ -4,7 +4,7 @@ import {
   type CanvasBoard,
   type CanvasLayoutDirection,
   type CanvasNode,
-} from "./canvasTypes";
+} from "./canvasTypes.ts";
 
 function collectSubtreeIds(board: CanvasBoard, rootNodeId: string): Set<string> {
   const visited = new Set<string>([rootNodeId]);

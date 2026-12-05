@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type Plugin, type ProxyOptions } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
-import { handleCanvasNodeMiddleware } from "./server/canvas/http";
+import { handleCanvasNodeMiddleware } from "./server/canvas/http.ts";
 
 function rewriteSetCookieForLocalhost(
   header: string | string[] | undefined,
@@ -176,25 +176,55 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
     build: {
-      rollupOptions: {
+      rolldownOptions: {
+        onLog(level, log, defaultHandler) {
+          if (
+            level === "warn" &&
+            log.code === "MODULE_LEVEL_DIRECTIVE" &&
+            (log.id?.includes("node_modules") || log.message.includes("node_modules"))
+          ) {
+            return;
+          }
+          defaultHandler(level, log);
+        },
         output: {
-          // Split stable libraries into their own chunks: smaller files, and app
-          // updates do not bust the browser cache of library code.
-          manualChunks(id) {
-            if (!id.includes("node_modules")) return undefined;
-            if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react";
-            if (/[\\/]node_modules[\\/]@phosphor-icons[\\/]/.test(id)) return "icons";
-            if (/[\\/]node_modules[\\/](@xyflow|@dagrejs|perfect-freehand)[\\/]/.test(id)) return "canvas";
-            if (/[\\/]node_modules[\\/](highlight\.js|lowlight)[\\/]/.test(id)) return "highlight";
-            if (
-              /[\\/]node_modules[\\/](react-markdown|remark-[^\\/]+|rehype-[^\\/]+|micromark[^\\/]*|mdast-[^\\/]+|hast-[^\\/]+|hastscript|unist-[^\\/]+|unified|vfile[^\\/]*|property-information|space-separated-tokens|comma-separated-tokens|decode-named-character-reference|character-entities[^\\/]*|html-url-attributes|devlop|bail|trough|zwitch|ccount|markdown-table|longest-streak|estree-util-[^\\/]+|style-to-[^\\/]+|inline-style-parser|trim-lines|is-plain-obj|web-namespaces)[\\/]/.test(id)
-            )
-              return "markdown";
-            return "vendor";
+          codeSplitting: {
+            groups: [
+              {
+                name: "react",
+                test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 20,
+              },
+              {
+                name: "icons",
+                test: /[\\/]node_modules[\\/]@phosphor-icons[\\/]/,
+                priority: 20,
+              },
+              {
+                name: "canvas",
+                test: /[\\/]node_modules[\\/](@xyflow|@dagrejs|perfect-freehand)[\\/]/,
+                priority: 20,
+              },
+              {
+                name: "highlight",
+                test: /[\\/]node_modules[\\/](highlight\.js|lowlight)[\\/]/,
+                priority: 20,
+              },
+              {
+                name: "markdown",
+                test: /[\\/]node_modules[\\/](react-markdown|remark-[^\\/]+|rehype-[^\\/]+|micromark[^\\/]*|mdast-[^\\/]+|hast-[^\\/]+|hastscript|unist-[^\\/]+|unified|vfile[^\\/]*|property-information|space-separated-tokens|comma-separated-tokens|decode-named-character-reference|character-entities[^\\/]*|html-url-attributes|devlop|bail|trough|zwitch|ccount|markdown-table|longest-streak|estree-util-[^\\/]+|style-to-[^\\/]+|inline-style-parser|trim-lines|is-plain-obj|web-namespaces)[\\/]/,
+                priority: 20,
+              },
+              {
+                name: "vendor",
+                test: /[\\/]node_modules[\\/]/,
+                priority: 10,
+              },
+            ],
           },
         },
       },

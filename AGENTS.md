@@ -2,7 +2,7 @@
 
 Web client for the [Hermes Agent](https://github.com/NousResearch/hermes-agent) headless backend (`hermes serve`). Each Hermes **profile** renders as a **bot** with its own chats, persona (`SOUL.md`), skills, MCP servers, config, and routines.
 
-Stack: React 19, Vite 6, Tailwind v4 (`@theme` tokens in `src/index.css`), Bun. Import alias `@/` maps to `src/`. Keep `src/hermes/` React-free so a future GPUI (Rust) client can mirror the same contract.
+Stack: React 19, Vite 8, Tailwind v4 (`@theme` tokens in `src/index.css`), Bun. Import alias `@/` maps to `src/`. Keep `src/hermes/` React-free so a future GPUI (Rust) client can mirror the same contract.
 
 ## Commands & Verification
 

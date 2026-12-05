@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import type { CanvasLayoutDirection } from "../../src/hermes/canvasTypes";
-import type { CanvasStore, ConnectEdgePatch, UpsertNodePatch } from "./store";
+import type { CanvasLayoutDirection } from "../../src/hermes/canvasTypes.ts";
+import type { CanvasStore, ConnectEdgePatch, UpsertNodePatch } from "./store.ts";
 
 const MCP_PROTOCOL_VERSION = "2025-03-26";
 
