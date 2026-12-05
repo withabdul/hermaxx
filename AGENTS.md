@@ -49,4 +49,5 @@ Read the matching doc **before** editing that area—each file is the single sou
 | 1-on-1 bot chat (`useBotChat`, `useChatStream`), streaming/dedup, server requests, or Group Chats & threads | `docs/chat-and-groups.md` |
 | Desktop/mobile shells, reusable UI primitives, `@theme` tokens, CSS classes, gestures, or mobile parity | `docs/ui-patterns.md` |
 | `vite.config.ts`, `server/proxy.ts`, cookie rewriting, auth modes, dynamic targets, or `.env` variables | `docs/proxy-and-auth.md` |
+| Private deployment (`deploy/hermaxx.service`, `systemd`, Tailscale Serve) | `docs/deployment.md` |
 | Adding a REST method, RPC/event, top-level view, modal/sheet, per-bot hook, or design token | `docs/recipes.md` |

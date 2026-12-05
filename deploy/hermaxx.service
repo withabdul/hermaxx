@@ -1,0 +1,21 @@
+[Unit]
+Description=hermaxx web client proxy for Hermes Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+WorkingDirectory=/opt/hermaxx
+Environment=NODE_ENV=production
+EnvironmentFile=/opt/hermaxx/.env
+ExecStart=/home/hermes/.bun/bin/bun run server/proxy.ts
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+SyslogIdentifier=hermaxx
+
+[Install]
+WantedBy=multi-user.target

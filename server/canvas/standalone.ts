@@ -1,4 +1,4 @@
-import { handleCanvasRequest } from "./http";
+import { handleCanvasRequest, isCanvasSsePath } from "./http";
 import { CanvasStore } from "./store";
 
 const HOST = process.env.CANVAS_HOST || process.env.HOST || "127.0.0.1";
@@ -11,7 +11,15 @@ const store = new CanvasStore(DATA_DIR);
 const server = Bun.serve({
   hostname: HOST,
   port: PORT,
-  async fetch(req) {
+  idleTimeout: 120,
+  async fetch(req, srv) {
+    const url = new URL(req.url);
+    if (url.pathname === "/__hermaxx/health") {
+      return Response.json({ ok: true });
+    }
+    if (req.method === "GET" && isCanvasSsePath(url.pathname)) {
+      srv.timeout(req, 0);
+    }
     const res = await handleCanvasRequest(req, { store, mcpToken: MCP_TOKEN });
     if (res) return res;
     return Response.json(

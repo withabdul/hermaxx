@@ -20,6 +20,12 @@ export function isCanvasPath(pathname: string): boolean {
   return pathname === MCP_PATH || pathname === CANVAS_PREFIX || pathname.startsWith(`${CANVAS_PREFIX}/`);
 }
 
+export function isCanvasSsePath(pathname: string): boolean {
+  if (!pathname.startsWith(`${CANVAS_PREFIX}/boards/`)) return false;
+  const parts = pathname.slice(CANVAS_PREFIX.length).split("/").filter(Boolean);
+  return parts.length === 3 && parts[0] === "boards" && parts[2] === "events";
+}
+
 async function forwardToUpstreamCanvas(req: Request, upstreamBase: string): Promise<Response> {
   const url = new URL(req.url);
   const cleanBase = upstreamBase.trim().replace(/\/+$/, "");
@@ -35,6 +41,7 @@ async function forwardToUpstreamCanvas(req: Request, upstreamBase: string): Prom
     method: req.method,
     headers,
     body: body && body.byteLength > 0 ? body : undefined,
+    signal: req.signal,
   });
 }
 
@@ -89,6 +96,7 @@ function createSseResponse(store: CanvasStore, boardId: string, signal: AbortSig
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
     },
   });
 }

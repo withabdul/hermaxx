@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { ServerWebSocket } from "bun";
-import { handleCanvasRequest } from "./canvas/http";
+import { handleCanvasRequest, isCanvasSsePath } from "./canvas/http";
 
 const DIST_DIR = path.resolve(import.meta.dir, "..", "dist");
 const PORT = Number(process.env.PORT || 4173);
@@ -14,9 +14,40 @@ const ENV_BASIC_HEADER =
     ? `Basic ${Buffer.from(`${ENV_BASIC_USER}:${ENV_BASIC_PASS}`).toString("base64")}`
     : "";
 
-const ALLOW_DYNAMIC =
-  (process.env.HERMAXX_ALLOW_DYNAMIC_TARGET || "true").toLowerCase() === "true" &&
-  (HOST === "127.0.0.1" || HOST === "localhost");
+function isLoopbackHost(host: string): boolean {
+  const normalized = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  return normalized === "127.0.0.1" || normalized === "localhost" || normalized === "::1";
+}
+
+const LOOPBACK_HOST = isLoopbackHost(HOST);
+const DYNAMIC_ENV = (process.env.HERMAXX_ALLOW_DYNAMIC_TARGET ?? "").trim().toLowerCase();
+const DYNAMIC_ENABLED =
+  LOOPBACK_HOST && (DYNAMIC_ENV ? DYNAMIC_ENV === "true" : !ENV_TARGET);
+const TRUST_PROXY_ENV = (process.env.HERMAXX_TRUST_PROXY ?? "").trim().toLowerCase();
+const TRUST_PROXY = TRUST_PROXY_ENV ? TRUST_PROXY_ENV === "true" : LOOPBACK_HOST;
+const IDLE_TIMEOUT_SECONDS = 120;
+
+function isForwardedRequest(req: Request): boolean {
+  return Boolean(
+    req.headers.get("x-forwarded-for") ||
+      req.headers.get("x-forwarded-proto") ||
+      req.headers.get("x-forwarded-host") ||
+      req.headers.get("forwarded") ||
+      req.headers.get("tailscale-user-login"),
+  );
+}
+
+function canUseDynamicTarget(req: Request): boolean {
+  return DYNAMIC_ENABLED && !isForwardedRequest(req);
+}
+
+function isHttpsClientRequest(req: Request, url: URL): boolean {
+  if (url.protocol === "https:") return true;
+  if (!TRUST_PROXY) return false;
+  const forwardedProto = req.headers.get("x-forwarded-proto");
+  if (!forwardedProto) return false;
+  return forwardedProto.split(",")[0]?.trim().toLowerCase() === "https";
+}
 
 interface WsRelayData {
   upstreamUrl: string;
@@ -40,7 +71,7 @@ function parseSafeTarget(raw: string): URL | null {
 }
 
 function resolveTarget(req: Request, queryTarget?: string | null): URL | null {
-  if (ALLOW_DYNAMIC) {
+  if (canUseDynamicTarget(req)) {
     const override = queryTarget || req.headers.get("x-hermaxx-target");
     if (override) {
       const parsed = parseSafeTarget(override);
@@ -53,7 +84,7 @@ function resolveTarget(req: Request, queryTarget?: string | null): URL | null {
 function resolveToken(req: Request, queryToken?: string | null): string {
   const fromHeader = req.headers.get("x-hermes-session-token");
   if (fromHeader) return fromHeader;
-  if (ALLOW_DYNAMIC) {
+  if (canUseDynamicTarget(req)) {
     const override = queryToken || req.headers.get("x-hermaxx-token");
     if (override) return override;
   }
@@ -86,20 +117,23 @@ const STRIP_RESPONSE_HEADERS = new Set([
   "set-cookie",
 ]);
 
-/**
- * Browsers silently drop `__Host-` and `__Secure-` cookies on plain HTTP loopback
- * once `Secure` is stripped. Temporarily alias the prefixes for the local browser,
- * then restore the exact original prefix before forwarding `Cookie` to the HTTPS VPS.
- */
-function rewriteSetCookieForLocal(raw: string): string {
-  const aliased = raw
-    .replace(/^__Host-/i, "__hx_host_")
-    .replace(/^__Secure-/i, "__hx_sec_");
-  return aliased
+function rewriteSetCookie(raw: string, isHttpsClient: boolean): string {
+  const normalized = raw
     .replace(/;\s*Domain=[^;]+/gi, "")
     .replace(/;\s*Path=[^;]+/gi, "; Path=/")
-    .replace(/;\s*Secure\b/gi, "")
     .replace(/;\s*SameSite=None/gi, "; SameSite=Lax");
+
+  if (isHttpsClient) {
+    const withPath = /;\s*Path=/i.test(normalized)
+      ? normalized
+      : `${normalized}; Path=/`;
+    return /;\s*Secure\b/i.test(withPath) ? withPath : `${withPath}; Secure`;
+  }
+
+  return normalized
+    .replace(/^__Host-/i, "__hx_host_")
+    .replace(/^__Secure-/i, "__hx_sec_")
+    .replace(/;\s*Secure\b/gi, "");
 }
 
 function restoreCookieHeaderForUpstream(raw: string | null): string | null {
@@ -127,8 +161,13 @@ function safeHost(raw: string): string | null {
 const server = Bun.serve<WsRelayData>({
   hostname: HOST,
   port: PORT,
+  idleTimeout: IDLE_TIMEOUT_SECONDS,
   async fetch(req, srv) {
     const url = new URL(req.url);
+
+    if (url.pathname === "/__hermaxx/health") {
+      return Response.json({ ok: true });
+    }
 
     if (url.pathname === "/__hermaxx/proxy-status") {
       return Response.json({
@@ -137,8 +176,12 @@ const server = Bun.serve<WsRelayData>({
         targetHost: safeHost(ENV_TARGET),
         hasToken: Boolean(ENV_TOKEN),
         hasBasic: Boolean(ENV_BASIC_HEADER),
-        dynamicAllowed: ALLOW_DYNAMIC,
+        dynamicAllowed: canUseDynamicTarget(req),
       });
+    }
+
+    if (req.method === "GET" && isCanvasSsePath(url.pathname)) {
+      srv.timeout(req, 0);
     }
 
     const canvasRes = await handleCanvasRequest(req);
@@ -180,7 +223,7 @@ const server = Bun.serve<WsRelayData>({
 
         const authHeader =
           req.headers.get("authorization") ||
-          (ALLOW_DYNAMIC && queryBasic ? `Basic ${queryBasic}` : null) ||
+          (canUseDynamicTarget(req) && queryBasic ? `Basic ${queryBasic}` : null) ||
           (ENV_BASIC_HEADER || null);
 
         const ok = srv.upgrade(req, {
@@ -246,12 +289,15 @@ const server = Bun.serve<WsRelayData>({
       const hasBody = req.method !== "GET" && req.method !== "HEAD";
       const bodyBytes = hasBody ? await req.arrayBuffer() : undefined;
 
+      const isHttpsClient = isHttpsClientRequest(req, url);
+
       try {
         const upstreamRes = await fetch(upstreamUrl, {
           method: req.method,
           headers: outHeaders,
           body: bodyBytes && bodyBytes.byteLength > 0 ? bodyBytes : undefined,
           redirect: "manual",
+          signal: req.signal,
         });
 
         const resHeaders = new Headers();
@@ -266,7 +312,13 @@ const server = Bun.serve<WsRelayData>({
             ? upstreamRes.headers.getSetCookie()
             : [];
         for (const cookie of setCookies) {
-          resHeaders.append("set-cookie", rewriteSetCookieForLocal(cookie));
+          resHeaders.append("set-cookie", rewriteSetCookie(cookie, isHttpsClient));
+        }
+
+        const contentType = upstreamRes.headers.get("content-type") || "";
+        if (contentType.toLowerCase().includes("text/event-stream")) {
+          srv.timeout(req, 0);
+          resHeaders.set("X-Accel-Buffering", "no");
         }
 
         if (upstreamRes.status >= 400) {
@@ -275,13 +327,20 @@ const server = Bun.serve<WsRelayData>({
           );
         }
 
-        const resBody = await upstreamRes.arrayBuffer();
-        return new Response(resBody, {
+        const isBodyless =
+          req.method === "HEAD" ||
+          upstreamRes.status === 204 ||
+          upstreamRes.status === 205 ||
+          upstreamRes.status === 304;
+        return new Response(isBodyless ? null : upstreamRes.body, {
           status: upstreamRes.status,
           statusText: upstreamRes.statusText,
           headers: resHeaders,
         });
       } catch (err) {
+        if (req.signal.aborted) {
+          return new Response(null, { status: 499 });
+        }
         const msg = err instanceof Error ? err.message : String(err);
         console.error(
           `[hermaxx] ${req.method} ${url.pathname} -> 502 (${target.host}): ${msg}`,
@@ -416,6 +475,12 @@ const server = Bun.serve<WsRelayData>({
   },
 });
 
+const targetSummary =
+  ENV_TARGET ||
+  (DYNAMIC_ENABLED
+    ? "(dynamic — set URL in Connection modal)"
+    : "(unconfigured — set HERMES_TARGET_URL)");
+
 console.log(
-  `[hermaxx] proxy listening on http://${server.hostname}:${server.port} -> ${ENV_TARGET || "(dynamic — set URL in Connection modal)"}`,
+  `[hermaxx] proxy listening on http://${server.hostname}:${server.port} -> ${targetSummary}`,
 );

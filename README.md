@@ -6,6 +6,40 @@ hermaxx shows each Hermes **profile** as a **bot**. Each bot has its own chats, 
 
 Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients live in `src/hermes/` with no React code, so a future **GPUI (Rust)** desktop client can mirror the same contract.
 
+## Install with an AI Agent (Recommended)
+
+Paste this prompt into an AI agent on your VPS (Hermes, Claude Code, Codex, etc.) to install `hermaxx` with `systemd` and expose it privately over **Tailscale Serve**. For manual steps, see [docs/deployment.md](docs/deployment.md); for local dev, see [Quick Start](#quick-start-vps-hermes-serve--basic-auth).
+
+```text
+Install and deploy hermaxx on this server privately over Tailscale Serve (follow docs/deployment.md in the repo).
+
+Assume I may not be technical:
+- Reply in my language using plain, simple words (avoid unexplained jargon).
+- Whenever there is a choice, recommend the safest default and explain why in one short sentence.
+- Never overwrite existing services, configs, or port 443 routes without asking me first.
+- For steps I must click myself (Tailscale sign-in, MagicDNS, HTTPS certificates, installing the Tailscale app on my phone/laptop), walk me through one step at a time.
+- Safety first: keep everything private to my Tailscale network. Never open public firewall ports, bind hermaxx only to 127.0.0.1, and NEVER use `tailscale funnel` (Canvas routes have no session auth).
+
+Steps:
+1. Check `git`, `bun` (`which bun`), and `tailscale`. If anything is missing, ask my okay and help install it. If Tailscale is not connected yet, guide me through signing in and enabling MagicDNS + HTTPS certificates in the Tailscale admin console.
+2. Check if `hermes serve` is already running locally (usually http://127.0.0.1:9119) via existing systemd services or processes. If it is NOT set up yet, help me install/enable the web extra and run `hermes serve --host 127.0.0.1 --port 9119` as a systemd service that restarts on failure. Recommend whether to also add username/password login (`HERMES_DASHBOARD_BASIC_AUTH_*` + `HERMES_DASHBOARD_PUBLIC_URL` in `~/.hermes/.env`, `chmod 600`; generate a strong password/secret if I say yes, and do not save it anywhere else).
+3. Clone https://github.com/withabdul/hermaxx.git to /opt/hermaxx (or pull latest if it already exists), then run `bun install --frozen-lockfile && bun run build`.
+4. Create `/var/lib/hermaxx/canvas` owned by the service user, and write `/opt/hermaxx/.env` (`chmod 600`) with:
+   HOST=127.0.0.1
+   PORT=4173
+   HERMES_TARGET_URL=http://127.0.0.1:<detected-port>
+   HERMAXX_ALLOW_DYNAMIC_TARGET=false
+   HERMAXX_CANVAS_DATA_DIR=/var/lib/hermaxx/canvas
+5. Set up and start a systemd service using `deploy/hermaxx.service` as the template (match the system or `--user` style used by `hermes serve`, with the real user, working directory, and `bun` path). Confirm `curl -fsS http://127.0.0.1:4173/__hermaxx/health` returns `{"ok":true}`.
+6. Expose port 4173 privately to my tailnet with `tailscale serve --bg 4173`. If port 443 is already in use, explain simply and recommend another port such as `--https=8443` before making the change. Again, NEVER use `tailscale funnel`.
+7. Verify `https://<node>.<tailnet>.ts.net/__hermaxx/proxy-status` returns `"dynamicAllowed":false`.
+8. Give me a simple summary:
+   - My private HTTPS link and how to open it on my laptop and phone (install Tailscale, sign in to the same account, open the link).
+   - My Hermes login username/password if we created one.
+   - One command to check status/logs (`journalctl`).
+   - Ask if I also want you to connect Canvas MCP (`http://127.0.0.1:4173/__hermaxx/mcp/canvas`, Streamable HTTP) so my bots can draw and edit boards with me.
+```
+
 ## Features
 
 - **Chats** — three columns: bot sidebar, chat pane, and bot inspector.
@@ -58,7 +92,11 @@ bun run build
 bun run serve
 ```
 
-`server/proxy.ts` serves `dist/` on `http://127.0.0.1:4173` and relays `/api/*`, `/auth/*`, and `/api/ws`. It rewrites `Origin` and cookies. When it is bound to loopback and `HERMAXX_ALLOW_DYNAMIC_TARGET=true`, you can set the target URL from the Connection modal.
+`server/proxy.ts` serves `dist/` on `http://127.0.0.1:4173` and relays `/api/*`, `/auth/*`, and `/api/ws`. It streams HTTP responses, preserves `Secure` cookies when `X-Forwarded-Proto: https` comes from a trusted local reverse proxy, and disables per-request idle timeouts for SSE streams. Dynamic target overrides from the Connection modal are only permitted on direct (non-forwarded) loopback requests (defaulting to off once `HERMES_TARGET_URL` is set, or via `HERMAXX_ALLOW_DYNAMIC_TARGET=false`).
+
+### Private Deployment (Tailscale Serve + systemd)
+
+For single-user remote access from your laptop and phone, run `hermaxx` on the same VPS as `hermes serve` using `deploy/hermaxx.service` and expose it privately to your tailnet with `tailscale serve --bg 4173` (never `tailscale funnel`). See [docs/deployment.md](docs/deployment.md) for the full guide.
 
 ### Typecheck
 
@@ -73,8 +111,10 @@ bun x tsc --noEmit -p tsconfig.app.json
 | `HERMES_TARGET_URL` | URL of the VPS that runs `hermes serve` |
 | `HERMES_SESSION_TOKEN` | Optional. Only for static `HERMES_DASHBOARD_SESSION_TOKEN` auth |
 | `HERMES_BASIC_USER` / `HERMES_BASIC_PASS` | Optional. Only when Nginx/Caddy HTTP Basic Auth wraps the VPS |
+| `HOST` | Bind host of the Bun proxy (default `127.0.0.1`) |
 | `PORT` | Port of the Bun proxy (default `4173`) |
-| `HERMAXX_ALLOW_DYNAMIC_TARGET` | Lets the Connection modal override the target URL (loopback only) |
+| `HERMAXX_ALLOW_DYNAMIC_TARGET` | Lets the Connection modal override the target URL on direct loopback only (set `false` when deployed behind Tailscale Serve; unset defaults to `true` only when `HERMES_TARGET_URL` is empty) |
+| `HERMAXX_TRUST_PROXY` | Optional. Trust `X-Forwarded-Proto` for `Secure` cookies (default `true` on loopback, `false` otherwise) |
 | `HERMAXX_CANVAS_DATA_DIR` | Optional. Directory for Canvas JSON board files (default `./data/canvas`) |
 | `HERMAXX_CANVAS_MCP_TOKEN` | Optional. Bearer token protecting `/__hermaxx/mcp/canvas` |
 | `HERMAXX_CANVAS_URL` | Optional. Forward Canvas REST/SSE/MCP requests to a standalone `bun run canvas:server` instance |
