@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { ServerWebSocket } from "bun";
+import { handleCanvasRequest } from "./canvas/http";
 
 const DIST_DIR = path.resolve(import.meta.dir, "..", "dist");
 const PORT = Number(process.env.PORT || 4173);
@@ -139,6 +140,9 @@ const server = Bun.serve<WsRelayData>({
         dynamicAllowed: ALLOW_DYNAMIC,
       });
     }
+
+    const canvasRes = await handleCanvasRequest(req);
+    if (canvasRes) return canvasRes;
 
     if (isProxyPath(url.pathname)) {
       const isWsUpgrade =
