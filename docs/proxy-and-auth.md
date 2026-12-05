@@ -5,7 +5,7 @@ The browser always talks same-origin to `/api/*` and `/auth/*`. Two proxies rela
 | Capability | Dev Proxy (`vite.config.ts`) | Prod Proxy (`server/proxy.ts`) |
 | --- | --- | --- |
 | Runtime | `bun run dev` (Vite dev server) | `bun run serve` (Bun HTTP/WS server serving `dist/` on `HOST:PORT`, default `127.0.0.1:4173`) |
-| Metadata endpoint | `/__hermaxx/proxy-status` -> `mode: "vite-dev"`, `dynamicAllowed: false` | `/__hermaxx/proxy-status` -> `mode: "bun-proxy"`, `dynamicAllowed` per loopback check |
+| Metadata endpoint | `/__hermaxx/proxy-status` -> `mode: "vite-dev"`, `dynamicAllowed: false`; Canvas API + MCP mounted at `/__hermaxx/canvas/*` & `/__hermaxx/mcp/canvas` | `/__hermaxx/proxy-status` -> `mode: "bun-proxy"`, `dynamicAllowed` per loopback check; Canvas API + MCP mounted at `/__hermaxx/canvas/*` & `/__hermaxx/mcp/canvas` |
 | Relayed paths | `/api/*`, `/auth/*` (HTTP + WS) | `/api/*`, `/auth/*`, `/api/ws` |
 | Origin & Referer | Rewrites both to upstream target origin | Rewrites both to upstream target origin (strips browser `Host`, `Origin`, `Referer`) |
 | Auth injection | Injects `HERMES_SESSION_TOKEN` (`X-Hermes-Session-Token`) and `HERMES_BASIC_USER`/`PASS` (`Authorization`) when client didn't send them | Same, plus optional dynamic token/basic overrides when `ALLOW_DYNAMIC` is true |
@@ -48,3 +48,6 @@ Browsers silently drop `__Host-` and `__Secure-` cookies over plain HTTP localho
 | `PORT` | Prod (`server/proxy.ts`) | Local Bun proxy port (default `4173`) |
 | `HOST` | Prod (`server/proxy.ts`) | Bind host (default `127.0.0.1`; non-loopback disables dynamic target) |
 | `HERMAXX_ALLOW_DYNAMIC_TARGET` | Prod (`server/proxy.ts`) | Default `"true"`; allows Connection modal URL overrides on loopback only |
+| `HERMAXX_CANVAS_DATA_DIR` | Dev + Prod + Standalone | Optional Canvas board JSON storage directory (default `./data/canvas`) |
+| `HERMAXX_CANVAS_MCP_TOKEN` | Dev + Prod + Standalone | Optional Bearer token required for `/__hermaxx/mcp/canvas` |
+| `HERMAXX_CANVAS_URL` | Dev + Prod | Optional upstream URL forwarding `/__hermaxx/canvas/*` and `/__hermaxx/mcp/canvas` to a standalone Canvas server |

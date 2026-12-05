@@ -25,7 +25,8 @@ Built with **React 19 + Vite + Tailwind v4 + Bun**. Protocol types and clients l
   - **Control**: stop all work, retry a failed task, and approve or deny a member's command.
   - **Files**: attach files to a message and download files from the room.
   - **Settings** (separate modal): rename, purpose, shared notes (4 KB max), routing, and disband without closing the active thread.
-- **Mobile layout** — below 1024 px: a floating glass tab bar (Chats, Library, Skills, Routines, System); an iMessage-style chat list that opens each chat full screen (back button and the system back gesture return to the list); the inspector opens as a bottom sheet. Safe-area insets are respected.
+- **Mobile layout** — below 1024 px: a floating glass tab bar (Chats, Canvas, Library, Skills, Routines, System); an iMessage-style chat list that opens each chat full screen (back button and the system back gesture return to the list); the inspector opens as a bottom sheet. Safe-area insets are respected.
+- **Canvas** — FigJam-style infinite whiteboard & node-based mindmap (`@xyflow/react` + `perfect-freehand` + Dagre auto-layout). Supports mindmap cards (Markdown + `Tab`/`Enter` branching), pastel sticky notes, freeform text, section frames, labeled edges, freehand pen & eraser, undo/redo, JSON export/import, and multi-board storage. Includes a built-in **Streamable HTTP MCP server** (`/__hermaxx/mcp/canvas`) with SSE live sync and an **Ask Bot** side panel (bottom sheet on mobile) so Hermes bots can read and edit boards in real time.
 - **Bot settings** — avatar, persona editor (`Ctrl/⌘+S`), and raw `config.yaml` editor.
 - **Library** — browse, preview, and download the files that bots create in their workspaces.
 - **Plugins & Skills** — per bot: enable, disable, edit, and lock skills (a locked skill cannot be edited by the bot); search, preview, install, and uninstall Skills Hub skills into one bot; badges for hub, bundled, and shared (`skills.external_dirs`) skills; the list reloads on the gateway's `skills.changed` event. Also: enable, disable, and test MCP servers; models; config.
@@ -74,6 +75,9 @@ bun x tsc --noEmit -p tsconfig.app.json
 | `HERMES_BASIC_USER` / `HERMES_BASIC_PASS` | Optional. Only when Nginx/Caddy HTTP Basic Auth wraps the VPS |
 | `PORT` | Port of the Bun proxy (default `4173`) |
 | `HERMAXX_ALLOW_DYNAMIC_TARGET` | Lets the Connection modal override the target URL (loopback only) |
+| `HERMAXX_CANVAS_DATA_DIR` | Optional. Directory for Canvas JSON board files (default `./data/canvas`) |
+| `HERMAXX_CANVAS_MCP_TOKEN` | Optional. Bearer token protecting `/__hermaxx/mcp/canvas` |
+| `HERMAXX_CANVAS_URL` | Optional. Forward Canvas REST/SSE/MCP requests to a standalone `bun run canvas:server` instance |
 
 ## License
 

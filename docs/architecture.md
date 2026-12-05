@@ -54,6 +54,9 @@ Reuse an existing hook before writing new data fetching or state logic:
 | `useMentions` | Generic `@query` autocomplete state (`MENTION_QUERY_RE`) shared by bot & group composers |
 | `usePinnedBots` | Persisted pinned bot names (max `MAX_PINNED_BOTS = 9`), cross-tab synced via `storage` event |
 | `useSystemStats` | Polls `GET /api/system/stats` every `SYSTEM_POLL_MS` (3000 ms), keeps `SYSTEM_HISTORY` (40) points, supports pause |
+| `useCanvasBoards` | Multi-board CRUD, active board persistence, and MCP bridge status for the Canvas workspace |
+| `useCanvasBoard` | Active canvas board state, debounced save, SSE live updates, bot-change highlight pulse, layout, and JSON import |
+| `useCanvasHistory` | Snapshot undo/redo stack (max 50) for canvas nodes, edges, and freehand strokes |
 | `useIsMobile` | `useSyncExternalStore` on `(max-width: 1023.98px)` (matches Tailwind `lg` breakpoint) |
 | `useAvatarTrick` | Picks random idle/hover avatar animation class based on `BotLiveState` |
 
@@ -61,7 +64,9 @@ Reuse an existing hook before writing new data fetching or state logic:
 
 | Module | Exports & Role |
 | --- | --- |
-| `views.ts` | `AppView` (`chats` \| `library` \| `plugins` \| `routines` \| `system`), `VIEWS`, `loadView`, `saveView` |
+| `views.ts` | `AppView` (`chats` \| `canvas` \| `library` \| `plugins` \| `routines` \| `system`), `VIEWS`, `loadView`, `saveView` |
+| `canvasStyles.ts` | `CANVAS_PALETTE` semantic token classes, `strokeToSvgPath` (`perfect-freehand`), `pointNearStroke` |
+| `canvasPrompt.ts` | `buildCanvasPrompt`: builds structured board/selection context for Canvas Ask Bot prompts |
 | `format.ts` | `getLatestBotSession`, `formatBotName`, `formatRosterTime`, `formatRelativeTime`, `formatChatSeparator`, `formatDuration`, `formatBytes`, `formatUptime`, `extractMessageText`, `extractCronExpr`, `extractCronLabel`, `sanitizePreview` |
 | `mapMessages.ts` | `mapSessionMessages`: converts REST `SessionMessage[]` history rows into `ChatMessage[]` |
 | `chatPayloads.ts` | `readContextUsage`, `readSessionModel`, `ContextUsage`, `SessionModel` |
@@ -89,3 +94,6 @@ Secrets go to `sessionStorage` only; UI preferences and non-secret connection co
 | `localStorage` | `hermaxx.inspector.personaOpen` | `src/components/inspector/PersonaSection.tsx` | `"1"` / `"0"` collapsible state |
 | `localStorage` | `hermaxx.inspector.memoryOpen` | `src/components/inspector/MemorySection.tsx` | `"1"` / `"0"` collapsible state |
 | `localStorage` | `hermaxx.inspector.skillsOpen` | `src/components/inspector/SkillsSection.tsx` | `"1"` / `"0"` collapsible state |
+| `localStorage` | `hermaxx.canvas.boards.v1` | `src/hermes/canvasClient.ts` | Local Demo Sandbox fallback boards array |
+| `localStorage` | `hermaxx.canvas.activeBoard` | `src/hermes/canvasClient.ts` | Active board ID in local fallback mode |
+| `localStorage` | `hermaxx.canvas.lastBoard` | `src/hooks/useCanvasBoards.ts` | Last opened board ID in the Canvas view |

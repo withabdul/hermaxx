@@ -6,8 +6,8 @@
 
 | Shell | Layout & Shell-Only State |
 | --- | --- |
-| `src/components/desktop/DesktopShell.tsx` | 4-column workspace (`NavRail` \| `DesktopSidebar` \| `WorkspaceChat` + `InspectorPanel` for bots, or `DesktopGroupWorkspace` resizable thread-list + `DesktopThreadPanel` split for groups). Owns `inspectorOpen` and persisted `railExpanded`. |
-| `src/components/mobile/MobileShell.tsx` | Floating `MobileTabBar` + master-detail `MobileChatList` <-> `WorkspaceChat` + `MobileThreadScreen` + `InspectorSheet` (group settings open in shared `GroupInspectorModal`). Syncs `chatOpen` and `groupThreadId` with `history.pushState` / `popstate` (`hermaxxChat`, `hermaxxThread`). |
+| `src/components/desktop/DesktopShell.tsx` | 4-column workspace (`NavRail` \| `DesktopSidebar` \| `WorkspaceChat` + `InspectorPanel` for bots, `DesktopGroupWorkspace` split for groups, or lazy `DesktopCanvasWorkspace` with board sidebar + stage + Ask Bot drawer). Owns `inspectorOpen` and persisted `railExpanded`. |
+| `src/components/mobile/MobileShell.tsx` | Floating 6-tab `MobileTabBar` + master-detail `MobileChatList` <-> `WorkspaceChat` + `MobileThreadScreen` + `InspectorSheet` + lazy `MobileCanvasWorkspace` (board list <-> full-screen canvas + Ask Bot `BottomSheet`). Syncs `chatOpen`, `groupThreadId`, and `canvasOpen` with `history.pushState` / `popstate` (`hermaxxChat`, `hermaxxThread`, `hermaxxCanvas`). |
 
 ### Slot Injection Rule
 
@@ -41,7 +41,8 @@ Light, iMessage-inspired UI using `Geist` (`--font-sans`) and `Geist Mono` (`--f
 | Group | `@theme` Tokens (Tailwind color names) |
 | --- | --- |
 | Brand / Chat | `imsg-blue`, `imsg-blue-dark`, `imsg-gray`, `ok`, `folder` |
-| Surfaces | `rail`, `inspector`, `surface-card`, `surface-muted`, `surface-subtle`, `surface-soft`, `info-bg`, `warn-bg` |
+| Surfaces | `rail`, `inspector`, `surface-card`, `surface-muted`, `surface-subtle`, `surface-soft`, `info-bg`, `warn-bg`, `canvas-bg`, `canvas-dot`, `frame-bg` |
+| Canvas stickies | `sticky-{yellow,blue,green,pink,purple}` plus `-line` and `-ink` variants |
 | Borders | `line`, `line-soft`, `line-mid`, `line-strong`, `line-heavy`, `warn-line` |
 | Ink hierarchy | `ink` (primary) -> `ink-soft` -> `ink-body` -> `ink-dim` -> `ink-mid` -> `ink-muted` -> `ink-faint` -> `ink-subtle` -> `ink-ghost`; plus `warn-ink` |
 

@@ -18,6 +18,9 @@
 | `demoRest.ts` | `createDemoRest(store)` implementing `HermesRestApi` |
 | `demoGateway.ts` | `createDemoGateway(store)` implementing `GatewayClientInterface` |
 | `demoGroups.ts` | `createDemoGroups(store, emit)` handling `groups.*` RPCs in demo mode |
+| `canvasTypes.ts` | Framework-free `CanvasBoard`, `CanvasNode`, `CanvasEdge`, `CanvasStroke`, SSE event, and MCP status types + seed board |
+| `canvasLayout.ts` | Pure Dagre mindmap layout (`layoutCanvasBoard`) shared by browser demo fallback and server MCP |
+| `canvasClient.ts` | `CanvasClient` interface + `createServerCanvasClient` (REST + SSE) + `createLocalCanvasClient` (`localStorage` demo fallback) |
 
 ## REST Transport (`http.ts`, `rest.ts`)
 
@@ -60,6 +63,13 @@ Demo Sandbox must keep every screen usable without a backend:
   1. Types in `src/hermes/rpcTypes.ts` (or `groupTypes.ts`)
   2. Live caller (`gateway.request` / `src/hermes/groups.ts`)
   3. Demo handler (`src/hermes/demoGateway.ts` or `src/hermes/demoGroups.ts`)
+
+## Canvas REST, SSE & Streamable HTTP MCP (`server/canvas/`)
+
+- Browser Canvas API lives under `/__hermaxx/canvas/*` (`status`, `active`, `boards`, `boards/:id`, `rename`, `duplicate`, `layout`, and `boards/:id/events` SSE live sync).
+- Streamable HTTP MCP endpoint lives at `/__hermaxx/mcp/canvas` (JSON-RPC 2.0, optional `Authorization: Bearer <HERMAXX_CANVAS_MCP_TOKEN>`). Exposes 7 tools: `canvas_list_boards`, `canvas_create_board`, `canvas_read_board`, `canvas_upsert_nodes`, `canvas_connect_nodes`, `canvas_delete_elements`, `canvas_layout_mindmap`.
+- Every MCP tool defaults `boardId` to the active board tracked by `/__hermaxx/canvas/active`, persists atomically to `data/canvas/<id>.json`, and broadcasts `board.updated` over SSE.
+- `server/canvas/standalone.ts` (`bun run canvas:server`) runs the same store + MCP endpoint standalone on a VPS if needed.
 
 ## Upstream Hermes Source Lookup
 
