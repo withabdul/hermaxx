@@ -1,6 +1,6 @@
-export type AppView = "chats" | "library" | "plugins" | "routines" | "system";
+export type AppView = "chats" | "canvas" | "library" | "plugins" | "routines" | "system";
 
-export const VIEWS: readonly AppView[] = ["chats", "library", "plugins", "routines", "system"];
+export const VIEWS: readonly AppView[] = ["chats", "canvas", "library", "plugins", "routines", "system"];
 
 const VIEW_KEY = "hermaxx.view";
 

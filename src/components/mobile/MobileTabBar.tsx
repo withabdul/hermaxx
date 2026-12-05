@@ -5,6 +5,7 @@ import {
   ChatsCircleIcon,
   GaugeIcon,
   PuzzlePieceIcon,
+  TreeStructureIcon,
   type IconProps,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
@@ -12,6 +13,7 @@ import type { AppView } from "@/lib/views";
 
 const TABS: Array<{ id: AppView; label: string; icon: ComponentType<IconProps> }> = [
   { id: "chats", label: "Chats", icon: ChatsCircleIcon },
+  { id: "canvas", label: "Canvas", icon: TreeStructureIcon },
   { id: "library", label: "Library", icon: BooksIcon },
   { id: "plugins", label: "Skills", icon: PuzzlePieceIcon },
   { id: "routines", label: "Routines", icon: AlarmIcon },
@@ -38,10 +40,10 @@ export function MobileTabBar({ view, hidden, onChangeView }: MobileTabBarProps) 
         hidden ? "pointer-events-none translate-y-[150%] opacity-0" : "translate-y-0 opacity-100",
       )}
     >
-      <div className="relative grid grid-cols-5 rounded-full border border-white/70 bg-white/65 p-1 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-180">
+      <div className="relative grid grid-cols-6 rounded-full border border-white/70 bg-white/65 p-1 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-180">
         <span
           aria-hidden
-          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] rounded-full bg-black/6 transition-transform duration-350 ease-[cubic-bezier(0.34,1.4,0.64,1)]"
+          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/6)] rounded-full bg-black/6 transition-transform duration-350 ease-[cubic-bezier(0.34,1.4,0.64,1)]"
           style={{ transform: `translateX(${index * 100}%)` }}
         />
         {TABS.map(({ id, label, icon: Icon }) => {

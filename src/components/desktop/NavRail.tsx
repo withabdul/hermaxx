@@ -6,6 +6,7 @@ import {
   GaugeIcon,
   PuzzlePieceIcon,
   SidebarSimpleIcon,
+  TreeStructureIcon,
   type IconProps,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
@@ -15,6 +16,7 @@ import type { AppView } from "@/lib/views";
 
 const ITEMS: Array<{ id: AppView; label: string; icon: ComponentType<IconProps> }> = [
   { id: "chats", label: "Chats", icon: ChatsCircleIcon },
+  { id: "canvas", label: "Canvas", icon: TreeStructureIcon },
   { id: "library", label: "Library", icon: BooksIcon },
   { id: "plugins", label: "Plugins & Skills", icon: PuzzlePieceIcon },
   { id: "routines", label: "Routines", icon: AlarmIcon },

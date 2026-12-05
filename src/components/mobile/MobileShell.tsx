@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Workspace } from "@/hooks/useWorkspace";
 import type { AppView } from "@/lib/views";
 import { WorkspaceChat } from "@/components/chat/WorkspaceChat";
@@ -10,8 +10,11 @@ import { MobileGroupComposer } from "./MobileGroupComposer";
 import { MobileTabBar } from "./MobileTabBar";
 import { MobileThreadScreen } from "./MobileThreadScreen";
 
+const MobileCanvasWorkspace = lazy(() => import("./MobileCanvasWorkspace"));
+
 export default function MobileShell({ ws }: { ws: Workspace }) {
   const [chatOpen, setChatOpen] = useState(false);
+  const [canvasOpen, setCanvasOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const botName = ws.activeBot?.name;
   const { closeThread } = ws;
@@ -85,11 +88,23 @@ export default function MobileShell({ ws }: { ws: Workspace }) {
     <>
       <MobileTabBar
         view={ws.view}
-        hidden={ws.view === "chats" && chatOpen}
+        hidden={(ws.view === "chats" && chatOpen) || (ws.view === "canvas" && canvasOpen)}
         onChangeView={(v) => openView(v)}
       />
 
       <WorkspacePages ws={shellWs} />
+
+      {ws.view === "canvas" && (
+        <Suspense
+          fallback={
+            <div className="flex flex-1 items-center justify-center bg-canvas-bg text-xs text-ink-muted">
+              Loading canvas...
+            </div>
+          }
+        >
+          <MobileCanvasWorkspace ws={shellWs} onBoardOpenChange={setCanvasOpen} />
+        </Suspense>
+      )}
 
       {ws.view === "chats" && (
         <>
