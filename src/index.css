@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/hljs.css";
+@import "./styles/canvas.css";
 
 @theme {
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
@@ -34,6 +35,24 @@
   --color-warn-bg: #fffaf2;
   --color-warn-line: #e8d7b9;
   --color-warn-ink: #785932;
+  --color-canvas-bg: #f9f9fb;
+  --color-canvas-dot: #d6d6de;
+  --color-frame-bg: #f1f2f6;
+  --color-sticky-yellow: #fff7cc;
+  --color-sticky-yellow-line: #ebd87a;
+  --color-sticky-yellow-ink: #5c4908;
+  --color-sticky-blue: #eaf3ff;
+  --color-sticky-blue-line: #b4d4ff;
+  --color-sticky-blue-ink: #12468a;
+  --color-sticky-green: #e7f8ef;
+  --color-sticky-green-line: #a6e3c2;
+  --color-sticky-green-ink: #115838;
+  --color-sticky-pink: #ffeef4;
+  --color-sticky-pink-line: #f6bdd1;
+  --color-sticky-pink-ink: #7f1d45;
+  --color-sticky-purple: #f3eeff;
+  --color-sticky-purple-line: #d3c0fa;
+  --color-sticky-purple-ink: #4c228a;
 }
 
 html,

@@ -1,0 +1,134 @@
+@import "@xyflow/react/dist/style.css";
+
+.hermaxx-flow .react-flow__pane {
+  background: var(--color-canvas-bg);
+}
+
+.hermaxx-flow[data-tool="select"] .react-flow__pane,
+.hermaxx-flow[data-tool="select"] .react-flow__node {
+  cursor: default;
+}
+
+.hermaxx-flow[data-tool="select"] .react-flow__node.dragging {
+  cursor: grabbing;
+}
+
+.hermaxx-flow[data-tool="pan"] .react-flow__pane,
+.hermaxx-flow[data-tool="pan"] .react-flow__node {
+  cursor: grab;
+}
+
+.hermaxx-flow[data-tool="pan"] .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+.hermaxx-flow[data-tool="mindmap"] .react-flow__pane,
+.hermaxx-flow[data-tool="sticky"] .react-flow__pane,
+.hermaxx-flow[data-tool="text"] .react-flow__pane,
+.hermaxx-flow[data-tool="frame"] .react-flow__pane {
+  cursor: crosshair;
+}
+
+.hermaxx-flow .react-flow__selection {
+  background: color-mix(in srgb, var(--color-imsg-blue) 10%, transparent);
+  border: 1px solid var(--color-imsg-blue);
+  border-radius: 6px;
+}
+
+.hermaxx-flow .react-flow__edge-path {
+  stroke: var(--color-ink-muted);
+  stroke-width: 2;
+}
+
+.hermaxx-flow .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--color-imsg-blue);
+  stroke-width: 2.5;
+}
+
+.hermaxx-flow .react-flow__connection-path {
+  stroke: var(--color-imsg-blue);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.hermaxx-flow .react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #ffffff;
+  background: var(--color-imsg-blue);
+  opacity: 0;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.hermaxx-flow .react-flow__node:hover .react-flow__handle,
+.hermaxx-flow .react-flow__node.selected .react-flow__handle,
+.hermaxx-flow .react-flow__handle.connectingfrom,
+.hermaxx-flow .react-flow__handle.connectingto {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .hermaxx-flow .react-flow__handle {
+    width: 14px;
+    height: 14px;
+  }
+  .hermaxx-flow .react-flow__node.selected .react-flow__handle {
+    opacity: 1;
+  }
+}
+
+.hermaxx-flow .react-flow__resize-control.line {
+  z-index: 20;
+  border-width: 1.5px;
+}
+
+.hermaxx-flow .react-flow__resize-control.handle {
+  z-index: 30;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  background: var(--color-imsg-blue);
+  box-shadow: 0 1px 4px rgba(20, 20, 22, 0.25);
+}
+
+@media (pointer: coarse) {
+  .hermaxx-flow .react-flow__resize-control.handle {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.hermaxx-flow .react-flow__minimap {
+  border-radius: 14px;
+  border: 1px solid var(--color-line-mid);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 24px -10px rgba(20, 20, 22, 0.14);
+  overflow: hidden;
+}
+
+.hermaxx-flow .react-flow__attribution {
+  display: none;
+}
+
+@keyframes canvas-bot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-imsg-blue) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--color-imsg-blue) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-imsg-blue) 0%, transparent);
+  }
+}
+
+.canvas-bot-pulse {
+  animation: canvas-bot-pulse 1.35s ease-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-bot-pulse {
+    animation: none;
+  }
+}
