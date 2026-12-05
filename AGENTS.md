@@ -20,7 +20,7 @@ Stack: React 19, Vite 8, Tailwind v4 (`@theme` tokens in `src/index.css`), Bun. 
 - **Shell isolation:** put structural/navigation/gesture splits in `components/desktop/` or `components/mobile/`. Shared components must not import from `desktop/` or `mobile/` and must avoid `isMobile` layout branches.
 - **Demo Sandbox parity:** add every new REST method in three places (`HermesRestApi`, `createLiveRestClient`, `createDemoRest`) and answer new gateway RPCs in `demoGateway.ts` / `demoGroups.ts`.
 - **Upstream API lookup:** before assuming Hermes lacks an endpoint or field, search upstream source: `npx ctx7@latest code /nousresearch/hermes-agent '<regex>'`.
-- **Keep docs current:** update `README.md` Features on user-facing feature additions/removals; update the matching `docs/*.md` file whenever you change a contract, hook, UI primitive, storage key, proxy rule, or design token.
+- **Keep docs current:** update `docs/guide.md` Features on user-facing feature additions/removals; update the matching `docs/*.md` file whenever you change a contract, hook, UI primitive, storage key, proxy rule, or design token.
 
 ## Directory Map
 

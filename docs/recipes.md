@@ -29,7 +29,7 @@ Checklists for the recurring tasks in `hermaxx`. Each recipe ends on a checkable
 2. Build the page component in `src/components/pages/` wrapped in `PageShell` (`src/components/pages/PageShell.tsx`) so mobile safe-area and `TAB_BAR_SPACE` are automatic.
 3. Wire the `case` branch in `src/components/pages/WorkspacePages.tsx`.
 4. Add navigation entries to **both** `src/components/desktop/NavRail.tsx` and `src/components/mobile/MobileTabBar.tsx`.
-5. Add the user-facing feature to `README.md` Features and update `docs/architecture.md` if `AppView` list changes.
+5. Add the user-facing feature to `docs/guide.md` Features and update `docs/architecture.md` if `AppView` list changes.
 
 **Done when:** view persists across reload via `hermaxx.view`, renders cleanly on desktop and `<1024px` mobile, and typecheck + build pass.
 
